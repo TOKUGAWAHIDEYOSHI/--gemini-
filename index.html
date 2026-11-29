@@ -548,11 +548,29 @@
     border-radius: var(--radius);
     padding: 20px 22px;
     box-shadow: var(--shadow);
-    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s;
+    cursor: pointer;
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s, border-color 0.2s;
   }
   .mp-card:hover {
     transform: translateY(-3px);
     box-shadow: var(--shadow-hover);
+    border-color: color-mix(in srgb, var(--mc) 35%, transparent);
+  }
+  .mp-card:active { transform: scale(0.99); }
+  .mp-jump {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mc);
+    background: color-mix(in srgb, var(--mc) 10%, transparent);
+    padding: 3px 10px;
+    border-radius: 99px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    transition: background 0.18s;
+  }
+  .mp-card:hover .mp-jump {
+    background: color-mix(in srgb, var(--mc) 18%, transparent);
   }
   .mp-head {
     display: flex;
@@ -659,53 +677,89 @@
     gap: 6px;
     flex-wrap: wrap;
   }
+  .mc-stats-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+  }
+  .mc-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .mc-stat + .mc-stat {
+    border-left: 1px solid var(--line);
+    padding-left: 12px;
+  }
+  .mc-stat-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
   .mc-cur {
-    font-size: 30px;
+    font-size: 22px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
-    margin-top: 6px;
-    line-height: 1.15;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mc-tgt-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+  }
+  .mc-tgt-input {
+    width: 100%;
+    min-width: 48px;
+    max-width: 110px;
+    padding: 1px 6px !important;
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid transparent;
+    border-radius: 8px;
+  }
+  .mc-tgt-input:hover { background: #ffffff; }
+  .mc-tgt-input:focus { background: #ffffff; }
+  .mc-tgt-unit {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    flex: none;
   }
   .mc-hint {
     font-size: 12px;
     color: var(--muted);
-    margin-top: 6px;
+    margin-top: 8px;
     line-height: 1.45;
   }
-  .metric .bar-wrap { margin: 16px 0 12px; height: 6px; }
+  .metric .bar-wrap { margin: 14px 0 12px; height: 6px; }
 
   .mc-foot {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
     margin-top: auto;
-    padding-top: 10px;
+    padding-top: 4px;
   }
-  .tgt-inp {
-    font-size: 12px;
-    color: var(--muted);
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-weight: 600;
-    background: var(--surface);
-    padding: 4px 10px;
-    border-radius: 99px;
-  }
-  .tgt-inp input {
-    width: 70px;
-    padding: 2px 6px;
-    font-size: 12.5px;
-    font-weight: 700;
-    border-radius: 6px;
-    background: #ffffff;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-  .mc-btns { display: flex; gap: 6px; margin-left: auto; }
+  .mc-btns { display: flex; gap: 8px; width: 100%; }
+  .mc-btns .btn { flex: 1; }
 
   .total-panel {
     display: flex;
@@ -2203,10 +2257,11 @@ function moduleProgressCard(mod){
     </div>`;
   }).join('') : `<div class="empty">暂无指标，点击「管理指标」添加</div>`;
 
-  return `<div class="mp-card" style="--mc:${mod.color}">
+  return `<div class="mp-card" style="--mc:${mod.color}" data-jump="${esc(mod.id)}" role="button" tabindex="0" title="前往 ${esc(mod.name)} 页面">
     <div class="mp-head">
       <span class="mp-icon">${mod.icon}</span>
       <span class="mp-name">${esc(mod.name)}</span>
+      <span class="mp-jump">前往 ›</span>
       <div class="mp-avg-ring">${svgRingHTML(avgPct, mod.color, 44, 4.5, 11)}</div>
     </div>
     <div class="mp-rows">${rowsHTML}</div>
@@ -2409,19 +2464,25 @@ function metricCardHTML(mod, m){
   return `
   <div class="card metric" data-id="${m.id}">
     <div class="mc-head">
-      <div>
-        <div class="mc-name">${esc(m.icon||'📌')} ${esc(m.name)} ${dirTagHTML(m)}</div>
+      <div class="mc-name">${esc(m.icon||'📌')} ${esc(m.name)} ${dirTagHTML(m)}</div>
+      ${svgRingHTML(info.pct, mod.color, 48, 5, 11.5)}
+    </div>
+    <div class="mc-stats-pair">
+      <div class="mc-stat">
+        <span class="mc-stat-label">现状</span>
         <div class="mc-cur" style="color:${mod.color}">${fmtVal(cur, m.unit, m.scale)}</div>
       </div>
-      ${svgRingHTML(info.pct, mod.color, 50, 5, 11.5)}
+      <label class="mc-stat">
+        <span class="mc-stat-label">目标</span>
+        <div class="mc-tgt-wrap">
+          <input class="mc-tgt-input" type="number" step="any" data-target="${m.id}" value="${tgt}" />
+          <span class="mc-tgt-unit">${m.scale ? '级' : esc(m.unit)}</span>
+        </div>
+      </label>
     </div>
     ${m.hint ? `<div class="mc-hint">${esc(m.hint)}</div>` : ''}
     <div class="bar-wrap"><div class="bar" style="width:${info.barW}%;background:${color}"></div></div>
     <div class="mc-foot">
-      <label class="tgt-inp">🎯 目标
-        <input type="number" step="any" data-target="${m.id}" value="${tgt}" />
-        <span>${m.scale ? '级' : esc(m.unit)}</span>
-      </label>
       <div class="mc-btns">
         <button class="btn sm" data-act="add" data-id="${m.id}">＋ 记录</button>
         <button class="btn sm ghost" data-act="records" data-id="${m.id}">📋 记录${count ? ' · ' + count : ''}</button>
@@ -2930,7 +2991,23 @@ tabsEl.addEventListener('click', e => {
   window.scrollTo({ top:0, behavior:'smooth' });
 });
 
+function switchToView(viewName){
+  const tabBtn = tabsEl.querySelector(`button[data-view="${viewName}"]`);
+  if(!tabBtn) return;
+  document.getElementById('recordsModal').hidden = true;
+  currentRecordsId = null;
+  tabsEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === tabBtn));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
+  renderView(viewName);
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
 document.querySelector('main').addEventListener('click', e => {
+  const jumpEl = e.target.closest('[data-jump]');
+  if(jumpEl){
+    switchToView(jumpEl.dataset.jump);
+    return;
+  }
   const btn = e.target.closest('button[data-act]');
   if(!btn) return;
   const act = btn.dataset.act;
