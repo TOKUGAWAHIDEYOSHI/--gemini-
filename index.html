@@ -2199,11 +2199,56 @@ const VIEW_THEME = {
 function setTheme(color){
   document.documentElement.style.setProperty('--theme', color);
 }
+let lockedScrollY = null;
+function lockBodyScroll(){
+  if(lockedScrollY !== null) return;
+  lockedScrollY = window.scrollY || window.pageYOffset || 0;
+  document.body.style.position = 'fixed';
+  document.body.style.top = -lockedScrollY + 'px';
+  document.body.style.left = '0';
+  document.body.style.right = '0';
+  document.body.style.width = '100%';
+}
+function unlockBodyScroll(){
+  if(lockedScrollY === null) return;
+  // 只有所有弹窗都关闭时才解锁
+  if(!document.getElementById('modal').hidden ||
+     !document.getElementById('recordsModal').hidden ||
+     !document.getElementById('manageModal').hidden){
+    return;
+  }
+  const y = lockedScrollY;
+  lockedScrollY = null;
+  document.body.style.position = '';
+  document.body.style.top = '';
+  document.body.style.left = '';
+  document.body.style.right = '';
+  document.body.style.width = '';
+  window.scrollTo(0, y);
+  requestAnimationFrame(() => window.scrollTo(0, y));
+  setTimeout(() => window.scrollTo(0, y), 320);
+}
+
 function rerender(){
-  const prevY = window.scrollY;
+  const mainEl = document.querySelector('main');
+  const prevH = mainEl ? mainEl.offsetHeight : 0;
+  if(mainEl && prevH > 0) mainEl.style.minHeight = prevH + 'px';
+
+  const prevY = lockedScrollY !== null ? lockedScrollY : (window.scrollY || window.pageYOffset || 0);
   renderView(currentView);
-  window.scrollTo(0, prevY);
-  requestAnimationFrame(() => window.scrollTo(0, prevY));
+
+  if(lockedScrollY === null){
+    window.scrollTo(0, prevY);
+    requestAnimationFrame(() => {
+      window.scrollTo(0, prevY);
+      if(mainEl) mainEl.style.minHeight = '';
+    });
+    setTimeout(() => window.scrollTo(0, prevY), 320);
+  } else {
+    requestAnimationFrame(() => {
+      if(mainEl) mainEl.style.minHeight = '';
+    });
+  }
 }
 
 function updateBadgeHTML(){
@@ -2648,6 +2693,7 @@ function openRecords(id){
   const count = f.m.records.length;
   document.getElementById('recordsSub').textContent = `${f.mod.name} · 共 ${count} 条记录`;
   document.getElementById('recordsSearch').value = '';
+  lockBodyScroll();
   document.getElementById('recordsModal').hidden = false;
   renderRecordsPanel();
 }
@@ -2893,12 +2939,15 @@ function openRecordModal(id, rid){
   hint += ` ｜ 方向：${dirText} ｜ 数值可任意填写，不受目标限制。`;
   document.getElementById('recHint').textContent = hint;
 
+  lockBodyScroll();
   document.getElementById('modal').hidden = false;
   setTimeout(() => document.getElementById('recValue').focus(), 80);
 }
 function closeRecordModal(){
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   document.getElementById('modal').hidden = true;
   recCtx = null;
+  unlockBodyScroll();
 }
 function saveRecord(){
   if(!recCtx) return;
@@ -2969,11 +3018,14 @@ function openManage(modId){
   document.getElementById('manageModName').textContent = `${mod.icon} ${mod.name}`;
   document.getElementById('manageList').innerHTML =
     mod.metrics.map(manageRowHTML).join('') || '';
+  lockBodyScroll();
   document.getElementById('manageModal').hidden = false;
 }
 function closeManage(){
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   document.getElementById('manageModal').hidden = true;
   manageCtx = null;
+  unlockBodyScroll();
 }
 
 async function saveManage(){
@@ -3051,6 +3103,7 @@ tabsEl.addEventListener('click', e => {
   if(!btn) return;
   document.getElementById('recordsModal').hidden = true;
   currentRecordsId = null;
+  unlockBodyScroll();
 
   tabsEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + btn.dataset.view));
@@ -3063,6 +3116,7 @@ function switchToView(viewName){
   if(!tabBtn) return;
   document.getElementById('recordsModal').hidden = true;
   currentRecordsId = null;
+  unlockBodyScroll();
   tabsEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === tabBtn));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
   renderView(viewName);
@@ -3112,11 +3166,14 @@ document.getElementById('modal').addEventListener('click', e => {
 document.getElementById('recordsClose').addEventListener('click', () => {
   document.getElementById('recordsModal').hidden = true;
   currentRecordsId = null;
+  unlockBodyScroll();
+  unlockBodyScroll();
 });
 document.getElementById('recordsModal').addEventListener('click', async e => {
   if(e.target.id === 'recordsModal'){
     document.getElementById('recordsModal').hidden = true;
     currentRecordsId = null;
+    unlockBodyScroll();
     return;
   }
   const btn = e.target.closest('button[data-act]');
@@ -3175,6 +3232,7 @@ document.addEventListener('keydown', e => {
     if(!document.getElementById('recordsModal').hidden){
       document.getElementById('recordsModal').hidden = true;
       currentRecordsId = null;
+      unlockBodyScroll();
     }
   }
   if(e.key === 'Enter'){
