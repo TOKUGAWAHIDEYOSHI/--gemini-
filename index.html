@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#007AFF" />
-<title>个人情况评估 · 目标与记录</title>
+<title>ASCEND · Personal Growth</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body, button, input, select, textarea, label { touch-action: manipulation; }
@@ -1187,7 +1187,7 @@
           <path d="M7 17L17 7"/><path d="M7 7h10v10"/>
         </svg>
       </div>
-      <div>个人情况<span>评估</span></div>
+      <div>ASCEND<span>.</span></div>
     </div>
     <nav class="tabs" id="tabs">
       <button data-view="overview">📊 总览</button>
@@ -1596,17 +1596,31 @@ let pixelAnimRaf = null;
 let pixelPreviewStep = null; // null = 跟随真实全体进度; 0..20 = 点击按 5% 预览
 
 const TIER_NAMES = [
-  '初心旅人', // 0-9%
-  '迈步出发', // 10-19%
-  '木剑在手', // 20-29%
-  '皮革护甲', // 30-39%
-  '石剑锋芒', // 40-49%
-  '铁甲觉醒', // 50-59%
-  '铁盔护体', // 60-69%
-  '黄金战甲', // 70-79%
-  '钻石璀璨', // 80-89%
-  '附魔光环', // 90-99%
-  '满级王者'  // 100%
+  '瞌睡小猫', // 0-9%
+  '草帽田园', // 10-19%
+  '墨镜滑板', // 20-29%
+  '紫帽巫师', // 30-39%
+  '白帽大厨', // 40-49%
+  '潮流DJ',   // 50-59%
+  '太空宇航', // 60-69%
+  '樱花忍者', // 70-79%
+  '超级英雄', // 80-89%
+  '圣光天使', // 90-99%
+  '传奇猫王'  // 100%
+];
+
+const TIER_SKY = [
+  ['#e2e8f0', '#cbd5e1'], // 0: 暮色瞌睡
+  ['#fef9c3', '#dcfce7'], // 1: 清晨草帽
+  ['#dbeafe', '#eff6ff'], // 2: 晴空滑板
+  ['#ede9fe', '#ddd6fe'], // 3: 魔法紫夜
+  ['#ffedd5', '#fed7aa'], // 4: 暖阳厨房
+  ['#ccfbf1', '#e0f2fe'], // 5: 霓虹电音
+  ['#0f172a', '#1e293b'], // 6: 深空宇宙
+  ['#ffe4e6', '#fecdd3'], // 7: 樱花落日
+  ['#dbeafe', '#bfdbfe'], // 8: 闪电蓝天
+  ['#fef3c7', '#fde68a'], // 9: 圣光金晨
+  ['#fef08a', '#fae8ff']  // 10: 荣耀巅峰
 ];
 
 function startPixelHero(avgPct){
@@ -1616,6 +1630,7 @@ function startPixelHero(avgPct){
   const ctx = cv.getContext('2d');
   ctx.imageSmoothingEnabled = false;
 
+  const stageEl = document.getElementById('pixelStage');
   const stageTag = document.getElementById('pixelStageTag');
   const particles = [];
   let lastSpawn = 0;
@@ -1631,9 +1646,13 @@ function startPixelHero(avgPct){
     const realPct = avgPct === null ? 0 : Math.max(0, Math.min(100, avgPct));
     const step5 = pixelPreviewStep !== null ? pixelPreviewStep : Math.min(20, Math.floor(realPct / 5));
     const displayPct = step5 * 5;
-    const tier10 = Math.min(10, Math.floor(displayPct / 10)); // 0..10 (每10%一档)
-    const isHalfBoost = (step5 % 2 === 1) && step5 < 20;       // +5% 半档加速/环境点缀
+    const tier10 = Math.min(10, Math.floor(displayPct / 10));
+    const isHalf = (step5 % 2 === 1) && step5 < 20;
 
+    if(stageEl){
+      const [c1, c2] = TIER_SKY[tier10];
+      stageEl.style.background = `linear-gradient(180deg, ${c1} 0%, ${c2} 100%)`;
+    }
     if(stageTag){
       const title = TIER_NAMES[tier10];
       stageTag.textContent = pixelPreviewStep !== null
@@ -1643,91 +1662,82 @@ function startPixelHero(avgPct){
 
     ctx.clearRect(0, 0, 96, 96);
 
-    // 地面草方块 + 随阶段升级的环境细节
-    px(4, 28, 24, 1, tier10 >= 8 ? '#38bdf8' : '#5cb85c');
-    px(4, 29, 24, 1, tier10 >= 8 ? '#0284c7' : '#449d44');
-    px(4, 30, 24, 2, '#8b5a2b');
-    px(7, 30, 2, 1, '#734821');
-    px(15, 31, 3, 1, '#734821');
-    px(22, 30, 2, 1, '#734821');
+    const t = ts * 0.001;
 
-    // +5% 半档或高阶时地面长出小花/火把
-    if(step5 >= 1){
-      px(6, 27, 1, 1, '#22c55e');
-      if(isHalfBoost || tier10 >= 3) px(6, 26, 1, 1, '#f43f5e'); // 红花
-    }
-    if(step5 >= 9){
-      px(25, 26, 1, 2, '#78350f');
-      px(25, 25, 1, 1, '#fbbf24'); // 小火把
+    // 太空 / 高阶背景星星或太阳
+    if(tier10 === 6){
+      // 太空闪烁星星
+      px(5, 4, 1, 1, '#ffffff');
+      px(26, 6, 1, 1, '#fde047');
+      px(8, 12, 1, 1, '#93c5fd');
+      px(24, 15, 1, 1, '#ffffff');
+      if(Math.sin(t * 4) > 0) px(15, 3, 1, 1, '#f8fafc');
+    } else if(isHalf){
+      // +5% 半档：右上角出现闪亮像素太阳/星徽
+      px(25, 3, 3, 3, '#fbbf24');
+      px(26, 2, 1, 5, '#fde047');
+      px(24, 4, 5, 1, '#fde047');
     }
 
-    // 底部 5% 进度微条 (20格对应0-100%)
-    px(6, 31, 20, 1, 'rgba(0,0,0,0.22)');
+    // 地面块（随主题变化）
+    const groundTop = tier10 === 6 ? '#64748b' : (tier10 === 3 ? '#7e22ce' : (tier10 === 7 ? '#f43f5e' : '#5cb85c'));
+    const groundMid = tier10 === 6 ? '#475569' : (tier10 === 3 ? '#6b21a8' : (tier10 === 7 ? '#e11d48' : '#449d44'));
+    px(4, 28, 24, 1, groundTop);
+    px(4, 29, 24, 1, groundMid);
+    px(4, 30, 24, 2, '#5c3a21');
+
+    // 底部 5% 进度微条 (20格)
+    px(6, 31, 20, 1, 'rgba(0,0,0,0.28)');
     if(step5 > 0){
-      const xpColor = tier10 === 10 ? '#ffd60a' : (tier10 >= 8 ? '#38bdf8' : '#4ade80');
+      const xpColor = tier10 === 10 ? '#ffd60a' : (tier10 >= 6 ? '#38bdf8' : '#4ade80');
       px(6, 31, step5, 1, xpColor);
     }
 
-    // 动作节奏随 5% 阶段递增
-    const t = ts * 0.001;
+    // 动作参数
     let bobY = 0;
-    let armSwing = 0;
-    let legSwing = 0;
-    let armsUp = false;
+    let pawSwing = 0;
+    let tailWag = Math.round(Math.sin(t * (2.5 + step5 * 0.35)));
 
     if(tier10 === 0){
-      // 0% - 9%: 待机呼吸 (5% 时呼吸略快)
-      const spd = isHalfBoost ? 3.8 : 2.4;
-      bobY = Math.sin(t * spd) > 0.35 ? -1 : 0;
-    } else if(tier10 < 5){
-      // 10% - 49%: 稳步走 -> 轻快走
-      const spd = 5.5 + step5 * 0.45;
-      const cyc = Math.sin(t * spd);
-      bobY = Math.abs(cyc) > 0.6 ? -1 : 0;
-      armSwing = Math.round(cyc * 2);
-      legSwing = Math.round(-cyc * 2);
-    } else if(tier10 < 10){
-      // 50% - 99%: 冲刺跑 -> 跃起冲刺
-      const spd = 8.5 + (step5 - 10) * 0.5;
-      const cyc = Math.sin(t * spd);
-      bobY = Math.round(-Math.abs(cyc) * (tier10 >= 8 ? 3 : 2));
-      armSwing = Math.round(cyc * 3);
-      legSwing = Math.round(-cyc * 3);
+      bobY = Math.sin(t * (isHalf ? 3.2 : 2.0)) > 0.3 ? 1 : 0;
+    } else if(tier10 === 6 || tier10 === 8 || tier10 === 9){
+      // 太空失重 / 英雄悬浮 / 天使飞翔
+      bobY = Math.round(Math.sin(t * (isHalf ? 4.5 : 3.2)) * 2 - 2);
+    } else if(tier10 === 10){
+      // 100% 欢呼大跳
+      bobY = Math.round(-Math.max(0, Math.sin(t * 6.5)) * 5);
     } else {
-      // 100%: 胜利跳跃欢呼
-      const jump = Math.max(0, Math.sin(t * 6.8));
-      bobY = Math.round(-jump * 5);
-      armsUp = true;
+      const spd = 5 + step5 * 0.45;
+      const cyc = Math.sin(t * spd);
+      bobY = Math.round(-Math.abs(cyc) * (tier10 >= 5 ? 2.5 : 1.2));
+      pawSwing = Math.round(cyc * 1.8);
     }
 
     // 地面阴影
-    const shadowW = tier10 === 10 ? Math.max(6, 12 + bobY) : 12;
-    px(16 - shadowW/2, 27, shadowW, 1, 'rgba(0,0,0,0.12)');
+    const shadowW = Math.max(6, 12 + bobY);
+    px(16 - shadowW/2, 27, shadowW, 1, 'rgba(0,0,0,0.14)');
 
-    // 粒子特效随 10% 档位变化
-    const spawnMs = tier10 === 0 ? (isHalfBoost ? 650 : 1100) : Math.max(100, 420 - step5 * 16);
+    // 主题粒子特效
+    const spawnMs = tier10 === 0 ? 900 : (isHalf ? 150 : 240);
     if(ts - lastSpawn > spawnMs){
       lastSpawn = ts;
-      if(tier10 >= 1 && tier10 <= 3){
-        particles.push({ x: 11 + Math.random()*4, y: 27, vx: -0.06, vy: -0.04, life: 1, color: '#cbd5e1' });
-      } else if(tier10 >= 4 && tier10 <= 6){
-        particles.push({ x: 8 + Math.random()*16, y: 26, vx: 0, vy: -0.13, life: 1, color: '#34c759' });
+      if(tier10 === 0){
+        particles.push({ x: 20, y: 8, vx: 0.04, vy: -0.08, life: 1, color: '#64748b', type: 'z' });
+      } else if(tier10 === 3){
+        particles.push({ x: 6 + Math.random()*20, y: 10 + Math.random()*12, vx: 0, vy: -0.12, life: 1, color: '#c084fc' });
+      } else if(tier10 === 5){
+        particles.push({ x: 6 + Math.random()*20, y: 10, vx: (Math.random()-0.5)*0.06, vy: -0.14, life: 1, color: Math.random() > 0.5 ? '#2dd4bf' : '#f472b6' });
       } else if(tier10 === 7){
-        particles.push({ x: 7 + Math.random()*18, y: 12 + Math.random()*12, vx: 0, vy: -0.14, life: 1, color: '#fbbf24' });
-      } else if(tier10 === 8){
-        particles.push({ x: 7 + Math.random()*18, y: 10 + Math.random()*14, vx: (Math.random()-0.5)*0.06, vy: -0.16, life: 1, color: '#38bdf8' });
-      } else if(tier10 === 9){
-        const c9 = Math.random() > 0.5 ? '#c084fc' : '#4ade80';
-        particles.push({ x: 6 + Math.random()*20, y: 9 + Math.random()*14, vx: (Math.random()-0.5)*0.08, vy: -0.18, life: 1, color: c9 });
-      } else if(tier10 === 10){
-        const colors = ['#ff9f0a', '#ffd60a', '#007aff', '#34c759', '#c084fc'];
+        particles.push({ x: 4 + Math.random()*24, y: 3, vx: -0.06, vy: 0.12, life: 1, color: '#fda4af' }); // 樱花飘落
+      } else if(tier10 >= 8){
+        const cols = tier10 === 10 ? ['#ff9f0a','#ffd60a','#007aff','#34c759','#f43f5e'] : ['#fde047','#38bdf8','#ffffff'];
         particles.push({
           x: 5 + Math.random()*22,
-          y: 8 + Math.random()*12,
+          y: 8 + Math.random()*14,
           vx: (Math.random()-0.5)*0.12,
-          vy: -0.18 - Math.random()*0.08,
+          vy: -0.16,
           life: 1,
-          color: colors[Math.floor(Math.random()*colors.length)]
+          color: cols[Math.floor(Math.random()*cols.length)]
         });
       }
     }
@@ -1736,150 +1746,202 @@ function startPixelHero(avgPct){
       const p = particles[i];
       p.x += p.vx * 16;
       p.y += p.vy * 16;
-      p.life -= 0.026;
+      p.life -= 0.025;
       if(p.life <= 0){ particles.splice(i, 1); continue; }
       ctx.globalAlpha = Math.max(0, p.life);
-      px(p.x, p.y, 1, 1, p.color);
+      if(p.type === 'z'){
+        px(p.x, p.y, 2, 1, p.color);
+        px(p.x, p.y + 1, 1, 1, p.color);
+      } else {
+        px(p.x, p.y, 1, 1, p.color);
+      }
       ctx.globalAlpha = 1;
     }
 
-    // 角色坐标
-    const ox = 12;
-    const oy = 6 + bobY;
+    // 黑猫基准坐标
+    const ox = 11;
+    const oy = (tier10 === 2 ? 7 : 9) + bobY; // 滑板时略抬高
 
-    const skin = '#f2c197';
-    const skinDark = '#d9a277';
-    const hair = '#4a3222';
-    const eye = '#2b2d42';
+    const fur = '#18181b';
+    const furLight = '#27272a';
+    const furDark = '#09090b';
+    const earPink = '#f472b6';
+    const nosePink = '#fb7185';
+    const eyeGlow = tier10 >= 8 ? '#38bdf8' : (tier10 === 3 ? '#c084fc' : '#facc15');
 
-    // 服装与护甲配色（每10%明显升级）
-    let shirt = '#0ea5e9', shirtDark = '#0284c7'; // 0-29% 经典蓝衫
-    let pants = '#3b4d7a', pantsDark = '#2d3b5e';
-    if(tier10 >= 3 && tier10 <= 4){
-      // 30-49%: 皮革护甲
-      shirt = '#a16207'; shirtDark = '#854d0e';
-    } else if(tier10 >= 5 && tier10 <= 6){
-      // 50-69%: 铁甲
-      shirt = '#cbd5e1'; shirtDark = '#94a3b8';
-      pants = '#94a3b8'; pantsDark = '#64748b';
-    } else if(tier10 === 7){
-      // 70-79%: 黄金战甲
-      shirt = '#facc15'; shirtDark = '#eab308';
-      pants = '#eab308'; pantsDark = '#ca8a04';
-    } else if(tier10 >= 8){
-      // 80-100%: 钻石战甲
-      shirt = '#38bdf8'; shirtDark = '#0284c7';
-      pants = '#0ea5e9'; pantsDark = '#0369a1';
+    // 90-99%: 天使大白翅膀（背后）
+    if(tier10 === 9){
+      const flap = Math.sin(t * 7) > 0 ? -1 : 0;
+      px(ox - 5, oy + 7 + flap, 5, 5, '#ffffff');
+      px(ox - 6, oy + 8 + flap, 3, 3, '#e2e8f0');
+      px(ox + 9, oy + 7 + flap, 5, 5, '#ffffff');
+      px(ox + 11, oy + 8 + flap, 3, 3, '#e2e8f0');
     }
 
-    // 100% 专属披风（背后）
-    if(tier10 === 10){
-      px(ox + 1, oy + 10, 6, 8, '#e11d48');
-      px(ox + 2, oy + 11, 4, 6, '#be123c');
-    }
-
-    // 腿部
-    const leftLegY = oy + 16 + (legSwing > 0 ? -1 : 0);
-    const rightLegY = oy + 16 + (legSwing < 0 ? -1 : 0);
-    px(ox + 1, leftLegY, 3, 4, pants);
-    px(ox + 1, leftLegY + 4, 3, 2, '#334155');
-    px(ox + 4, rightLegY, 3, 4, pantsDark);
-    px(ox + 4, rightLegY + 4, 3, 2, '#1e293b');
-
-    // 躯干
-    px(ox + 1, oy + 9, 6, 7, shirt);
-    px(ox + 5, oy + 9, 2, 7, shirtDark);
-    // 护甲胸口高光/纹章
-    if(tier10 >= 5){
-      px(ox + 3, oy + 11, 2, 2, tier10 >= 8 ? '#bae6fd' : (tier10 === 7 ? '#fef08a' : '#f1f5f9'));
-    }
-
-    // 90%+ 附魔紫色闪烁光效
-    if(tier10 >= 9 && Math.sin(ts * 0.01) > 0){
-      px(ox + 2, oy + 10, 1, 1, '#e879f9');
-      px(ox + 5, oy + 13, 1, 1, '#c084fc');
-    }
-
-    // 手臂 + 武器（20%起装备武器，随10%升级）
-    const swordColor =
-      tier10 >= 8 ? '#38bdf8' :
-      tier10 === 7 ? '#facc15' :
-      tier10 >= 5 ? '#e2e8f0' :
-      tier10 >= 4 ? '#94a3b8' : '#b45309';
-
-    if(armsUp){
-      px(ox - 1, oy + 3, 2, 6, skin);
-      px(ox - 1, oy + 8, 2, 2, shirt);
-      px(ox + 7, oy + 3, 2, 6, skinDark);
-      px(ox + 7, oy + 8, 2, 2, shirtDark);
-      // 举起钻石剑
-      px(ox + 8, oy - 1, 1, 5, swordColor);
-      px(ox + 7, oy + 3, 3, 1, '#92400e');
-    } else {
-      const lArmY = oy + 9 + armSwing;
-      const rArmY = oy + 9 - armSwing;
-      px(ox - 1, lArmY, 2, 2, shirt);
-      px(ox - 1, lArmY + 2, 2, 5, skin);
-      px(ox + 7, rArmY, 2, 2, shirtDark);
-      px(ox + 7, rArmY + 2, 2, 5, skinDark);
-
-      // 20% 起右手持剑
-      if(tier10 >= 2){
-        px(ox + 9, rArmY + 4, 3, 1, '#78350f'); // 剑柄
-        px(ox + 10, rArmY + 3, 1, 3, '#92400e'); // 护手
-        px(ox + 11, rArmY + 4, 4, 1, swordColor); // 剑身
-        if(tier10 >= 9){
-          px(ox + 13, rArmY + 4, 1, 1, '#f0abfc'); // 附魔剑尖
-        }
+    // 80-89% 超级英雄红披风 / 100% 皇家红金披风
+    if(tier10 === 8 || tier10 === 10){
+      const capeWave = Math.sin(t * 8) > 0 ? 1 : 0;
+      px(ox - 1, oy + 9, 11, 7 + capeWave, '#e11d48');
+      px(ox, oy + 10, 9, 5 + capeWave, '#be123c');
+      if(tier10 === 10){
+        px(ox - 1, oy + 15 + capeWave, 11, 1, '#ffd60a'); // 金边
       }
     }
 
-    // 头部
-    px(ox, oy + 1, 8, 8, skin);
-    px(ox, oy + 1, 8, 2, hair);
-    px(ox, oy + 3, 1, 2, hair);
-    px(ox + 7, oy + 3, 1, 2, hair);
+    // 摇摆尾巴
+    const tx = ox + 8;
+    const ty = oy + 12 + tailWag;
+    px(tx, oy + 13, 2, 2, furDark);
+    px(tx + 2, ty, 2, 2, fur);
+    px(tx + 3, ty - 2, 2, 2, furLight);
 
-    // 10% 起佩戴活力头带
-    if(tier10 === 1 || tier10 === 2){
-      px(ox, oy + 3, 8, 1, '#ef4444');
+    // 20-29%: 红色滑板
+    if(tier10 === 2){
+      px(ox - 2, oy + 18, 13, 2, '#ef4444');
+      px(ox - 3, oy + 17, 2, 1, '#dc2626');
+      px(ox + 10, oy + 17, 2, 1, '#dc2626');
+      px(ox, oy + 20, 2, 2, '#1e293b');
+      px(ox + 7, oy + 20, 2, 2, '#1e293b');
     }
 
-    // 60% - 99% 佩戴头盔（铁盔 -> 金盔 -> 钻盔）
-    if(tier10 >= 6 && tier10 < 10){
-      const helm = tier10 >= 8 ? '#38bdf8' : (tier10 === 7 ? '#facc15' : '#cbd5e1');
-      const helmDark = tier10 >= 8 ? '#0284c7' : (tier10 === 7 ? '#eab308' : '#94a3b8');
-      px(ox, oy, 8, 3, helm);
-      px(ox, oy + 3, 1, 2, helmDark);
-      px(ox + 7, oy + 3, 1, 2, helmDark);
-      px(ox + 3, oy + 2, 2, 1, helmDark);
+    // 猫爪与腿
+    const lPawY = oy + 14 + (pawSwing > 0 ? -1 : 0);
+    const rPawY = oy + 14 + (pawSwing < 0 ? -1 : 0);
+    const suitBody = tier10 === 6 ? '#f8fafc' : (tier10 === 4 ? '#ffffff' : (tier10 === 8 ? '#2563eb' : fur));
+    const suitTrim = tier10 === 6 ? '#cbd5e1' : (tier10 === 4 ? '#e2e8f0' : (tier10 === 8 ? '#1d4ed8' : furLight));
+
+    px(ox + 1, lPawY, 2, 4, suitBody);
+    px(ox + 1, lPawY + 3, 2, 1, furLight);
+    px(ox + 4, rPawY, 2, 4, suitTrim);
+    px(ox + 4, rPawY + 3, 2, 1, furLight);
+    px(ox + 7, lPawY, 2, 4, suitTrim);
+    px(ox + 7, lPawY + 3, 2, 1, furLight);
+
+    // 猫咪躯干
+    px(ox + 1, oy + 8, 7, 7, suitBody);
+    px(ox + 2, oy + 9, 5, 5, suitTrim);
+
+    // 服装特色细节
+    if(tier10 === 4){
+      // 厨师围裙红领结 + 手持大蓝鱼
+      px(ox + 3, oy + 8, 3, 1, '#ef4444');
+      px(ox - 4, oy + 10, 4, 3, '#38bdf8');
+      px(ox - 5, oy + 10, 1, 3, '#0284c7');
+      px(ox - 2, oy + 11, 1, 1, '#ffffff');
+    } else if(tier10 === 6){
+      // 宇航服胸口控制面板
+      px(ox + 3, oy + 10, 3, 2, '#38bdf8');
+      px(ox + 4, oy + 10, 1, 1, '#ef4444');
+    } else if(tier10 === 7){
+      // 忍者背刀 + 红色忍巾
+      px(ox + 8, oy + 4, 1, 7, '#cbd5e1');
+      px(ox + 7, oy + 6, 3, 1, '#78350f');
+      px(ox + 1, oy + 7, 7, 2, '#e11d48');
+    } else if(tier10 === 8){
+      // 超级英雄金色闪电徽章
+      px(ox + 4, oy + 10, 2, 1, '#fde047');
+      px(ox + 3, oy + 11, 2, 1, '#fde047');
+    } else if(tier10 === 3){
+      // 魔法棒
+      px(ox - 3, oy + 7, 1, 7, '#78350f');
+      px(ox - 4, oy + 5, 3, 3, '#facc15');
+    } else if(tier10 === 10){
+      // 100% 高举金色奖杯
+      px(ox - 4, oy + 4, 3, 3, '#ffd60a');
+      px(ox - 3, oy + 7, 1, 2, '#eab308');
+      px(ox - 4, oy + 9, 3, 1, '#ca8a04');
     }
 
-    // 眼睛与眨眼
-    const blinking = (ts % 3600) < 140 && tier10 !== 10;
-    if(blinking){
-      px(ox + 2, oy + 5, 1, 1, skinDark);
-      px(ox + 5, oy + 5, 1, 1, skinDark);
+    // 猫头
+    px(ox, oy + 1, 9, 6, fur);
+    px(ox + 1, oy + 1, 7, 5, furLight);
+
+    // 猫耳朵
+    px(ox, oy - 1, 2, 2, fur);
+    px(ox + 1, oy, 1, 1, earPink);
+    px(ox + 7, oy - 1, 2, 2, fur);
+    px(ox + 7, oy, 1, 1, earPink);
+
+    // 眼睛
+    if(tier10 === 0){
+      // 瞌睡闭眼
+      px(ox + 1, oy + 4, 2, 1, '#64748b');
+      px(ox + 6, oy + 4, 2, 1, '#64748b');
+    } else if(tier10 === 2){
+      // 20-29%: 酷炫大墨镜
+      px(ox, oy + 3, 4, 2, '#09090b');
+      px(ox + 5, oy + 3, 4, 2, '#09090b');
+      px(ox + 4, oy + 3, 1, 1, '#09090b');
+      px(ox + 1, oy + 3, 1, 1, '#ffffff');
+      px(ox + 6, oy + 3, 1, 1, '#ffffff');
     } else {
-      px(ox + 1, oy + 5, 1, 1, '#ffffff');
-      px(ox + 2, oy + 5, 1, 1, eye);
-      px(ox + 5, oy + 5, 1, 1, eye);
-      px(ox + 6, oy + 5, 1, 1, '#ffffff');
+      const blinking = (ts % 3600) < 140 && tier10 !== 10;
+      if(blinking){
+        px(ox + 1, oy + 4, 2, 1, furDark);
+        px(ox + 6, oy + 4, 2, 1, furDark);
+      } else {
+        px(ox + 1, oy + 3, 2, 2, eyeGlow);
+        px(ox + 2, oy + 3, 1, 2, '#111116');
+        px(ox + 6, oy + 3, 2, 2, eyeGlow);
+        px(ox + 6, oy + 3, 1, 2, '#111116');
+      }
     }
 
-    // 表情
-    if(tier10 >= 5){
-      px(ox + 3, oy + 7, 2, 1, '#b45309');
-    } else {
-      px(ox + 3, oy + 7, 2, 1, skinDark);
+    // 80-89%: 超级英雄眼罩
+    if(tier10 === 8){
+      px(ox, oy + 3, 9, 1, '#ef4444');
     }
 
-    // 100% 专属：金色皇冠
-    if(tier10 === 10){
-      px(ox + 1, oy - 1, 6, 2, '#ffd60a');
-      px(ox + 1, oy - 2, 1, 1, '#ff9f0a');
-      px(ox + 3, oy - 2, 2, 1, '#ff9f0a');
-      px(ox + 6, oy - 2, 1, 1, '#ff9f0a');
+    // 粉色鼻头
+    px(ox + 4, oy + 5, 1, 1, nosePink);
+
+    // 头饰（每个 10% 阶段极具辨识度！）
+    if(tier10 === 1){
+      // 10-19%: 大草帽
+      px(ox - 2, oy, 13, 1, '#fde047');
+      px(ox + 1, oy - 2, 7, 2, '#facc15');
+      px(ox + 1, oy - 1, 7, 1, '#ef4444');
+    } else if(tier10 === 3){
+      // 30-39%: 尖顶紫巫师帽
+      px(ox - 1, oy, 11, 1, '#7e22ce');
+      px(ox + 1, oy - 2, 7, 2, '#9333ea');
+      px(ox + 2, oy - 4, 5, 2, '#9333ea');
+      px(ox + 4, oy - 5, 2, 1, '#a855f7');
+      px(ox + 1, oy - 1, 7, 1, '#facc15');
+    } else if(tier10 === 4){
+      // 40-49%: 白色高厨师帽
+      px(ox + 1, oy - 1, 7, 2, '#ffffff');
+      px(ox, oy - 4, 9, 3, '#f8fafc');
+      px(ox + 1, oy - 5, 7, 1, '#e2e8f0');
+    } else if(tier10 === 5){
+      // 50-59%: 潮流大耳机
+      px(ox + 1, oy - 1, 7, 1, '#14b8a6');
+      px(ox - 1, oy + 2, 2, 4, '#2dd4bf');
+      px(ox + 8, oy + 2, 2, 4, '#f472b6');
+    } else if(tier10 === 6){
+      // 60-69%: 宇航员透明玻璃头盔
+      px(ox - 1, oy - 1, 11, 1, 'rgba(186, 230, 253, 0.85)');
+      px(ox - 1, oy, 1, 7, 'rgba(186, 230, 253, 0.85)');
+      px(ox + 9, oy, 1, 7, 'rgba(186, 230, 253, 0.85)');
+      px(ox, oy + 7, 9, 1, '#cbd5e1');
+      px(ox + 1, oy, 2, 1, '#ffffff'); // 玻璃反光
+    } else if(tier10 === 7){
+      // 70-79%: 忍者护额
+      px(ox, oy + 1, 9, 1, '#e11d48');
+      px(ox + 3, oy + 1, 3, 1, '#cbd5e1');
+    } else if(tier10 === 9){
+      // 90-99%: 天使发光金环
+      const haloY = oy - 3 + (Math.sin(t * 4) > 0 ? -1 : 0);
+      px(ox + 2, haloY, 5, 1, '#fde047');
+      px(ox + 1, haloY + 1, 1, 1, '#facc15');
+      px(ox + 7, haloY + 1, 1, 1, '#facc15');
+    } else if(tier10 === 10){
+      // 100%: 大金皇冠
+      px(ox + 1, oy - 2, 7, 2, '#ffd60a');
+      px(ox + 1, oy - 4, 1, 2, '#ff9f0a');
+      px(ox + 4, oy - 4, 1, 2, '#ff9f0a');
+      px(ox + 7, oy - 4, 1, 2, '#ff9f0a');
+      px(ox + 4, oy - 2, 1, 1, '#ef4444'); // 红宝石
     }
 
     pixelAnimRaf = requestAnimationFrame(renderFrame);
@@ -2137,7 +2199,12 @@ const VIEW_THEME = {
 function setTheme(color){
   document.documentElement.style.setProperty('--theme', color);
 }
-function rerender(){ renderView(currentView); }
+function rerender(){
+  const prevY = window.scrollY;
+  renderView(currentView);
+  window.scrollTo(0, prevY);
+  requestAnimationFrame(() => window.scrollTo(0, prevY));
+}
 
 function updateBadgeHTML(){
   const lu = lastUpdateTs();
@@ -2320,7 +2387,7 @@ function renderOverview(){
   el.innerHTML = `
     <div class="view-head">
       <div>
-        <h2>个人情况总览</h2>
+        <h2>ASCEND 总览</h2>
         <p class="sub">目标可随时调整；每条记录的时间都能手动修改或删除。</p>
       </div>
       ${updateBadgeHTML()}
@@ -2330,7 +2397,7 @@ function renderOverview(){
       <div class="momentum-card">
         <div class="pixel-stage" id="pixelStage" title="点击按 5% 依次预览各阶段动画（每 10% 更换装备）">
           <canvas id="pixelHero" width="96" height="96"></canvas>
-          <span class="pixel-stage-tag" id="pixelStageTag">0% · 初心旅人</span>
+          <span class="pixel-stage-tag" id="pixelStageTag">0% · 瞌睡小猫</span>
         </div>
         ${svgRingHTML(mom.avgPct, '#007aff', 76, 7, 17)}
         <div class="momentum-info">
@@ -2710,7 +2777,7 @@ function renderDataView(){
 function backupFilename(){
   const d = new Date();
   const p = n => String(n).padStart(2,'0');
-  return `个人情况评估_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`;
+  return `ASCEND_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`;
 }
 function backupText(){ return JSON.stringify(db, null, 2); }
 
@@ -2751,12 +2818,12 @@ async function shareBackup(){
   try{
     const file = new File([text], name, { type:'application/json' });
     if(navigator.canShare && navigator.canShare({ files:[file] })){
-      await navigator.share({ files:[file], title:'个人情况评估备份' });
+      await navigator.share({ files:[file], title:'ASCEND 备份' });
       return;
     }
   }catch(e){}
   try{
-    await navigator.share({ title:'个人情况评估备份', text });
+    await navigator.share({ title:'ASCEND 备份', text });
   }catch(e){
     if(e && e.name === 'AbortError') return;
     copyBackup();
@@ -3115,9 +3182,14 @@ document.addEventListener('keydown', e => {
   }
 });
 
+let lastWinWidth = window.innerWidth;
 window.addEventListener('resize', () => {
+  if(window.innerWidth === lastWinWidth) return;
+  lastWinWidth = window.innerWidth;
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => rerender(), 200);
+  resizeTimer = setTimeout(() => {
+    if(currentView === 'overview') drawMainChart();
+  }, 200);
 });
 window.addEventListener('orientationchange', () => {
   setTimeout(() => rerender(), 260);
