@@ -38,7 +38,11 @@
 
   body {
     margin: 0;
-    background: var(--bg);
+    background:
+      radial-gradient(960px 480px at 88% -8%, color-mix(in srgb, var(--theme) 8%, transparent), transparent 62%),
+      radial-gradient(780px 420px at 8% 0%, rgba(0, 122, 255, 0.05), transparent 58%),
+      var(--bg);
+    background-attachment: fixed;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     font-size: 14px;
@@ -53,11 +57,12 @@
   ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.16); border-radius: 99px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.28); }
 
+  /* ---------- 顶栏三段式布局：品牌 | 核心视图分段器 | 独立工具入口 ---------- */
   .topbar {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(245, 245, 247, 0.78);
+    background: rgba(245, 245, 247, 0.8);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     border-bottom: 1px solid var(--line);
@@ -65,11 +70,11 @@
   .topbar-inner {
     max-width: 1160px;
     margin: 0 auto;
-    padding: 12px 24px;
+    padding: 11px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     flex-wrap: wrap;
   }
   .brand {
@@ -86,15 +91,14 @@
     width: 32px;
     height: 32px;
     border-radius: 9px;
-    background: linear-gradient(145deg, var(--theme), color-mix(in srgb, var(--theme) 68%, #ffffff));
+    background: #0a0a0c;
     display: grid;
     place-items: center;
-    color: #fff;
-    box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--theme) 65%, transparent);
-    transition: background 0.3s, box-shadow 0.3s;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
     flex: none;
   }
-  .brand-mark svg { width: 17px; height: 17px; }
+  .brand-mark svg { width: 22px; height: 22px; }
   .brand span { color: var(--theme); transition: color 0.25s; }
 
   .tabs {
@@ -104,28 +108,79 @@
     background: rgba(118, 118, 128, 0.12);
     padding: 3px;
     border-radius: 99px;
+    align-items: center;
   }
   .tabs button {
     border: 0;
     background: transparent;
     color: var(--text-secondary);
-    padding: 6px 15px;
+    padding: 6px 14px;
     border-radius: 99px;
     cursor: pointer;
     font-size: 13px;
     font-weight: 600;
     font-family: inherit;
-    transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
     display: flex;
     align-items: center;
     gap: 5px;
     white-space: nowrap;
+    user-select: none;
   }
   .tabs button:hover { color: var(--text); }
   .tabs button.active {
     background: #ffffff;
     color: var(--tc);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+  .tabs button.dragging {
+    opacity: 0.72;
+    transform: scale(1.06);
+    background: #ffffff;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+    z-index: 5;
+  }
+  .tab-drag-dot {
+    font-size: 10px;
+    opacity: 0.45;
+    cursor: grab;
+    touch-action: none;
+    padding: 0 2px;
+  }
+  .tab-drag-dot:active { cursor: grabbing; }
+
+  /* 右侧独立工具区（与主导航视图区视觉分离） */
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+  .util-btn {
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--text-secondary);
+    padding: 6px 13px;
+    border-radius: 99px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: all 0.18s;
+  }
+  .util-btn:hover {
+    background: #ffffff;
+    color: var(--text);
+    border-color: rgba(0, 0, 0, 0.2);
+  }
+  .util-btn.active {
+    background: #1d1d1f;
+    color: #ffffff;
+    border-color: #1d1d1f;
   }
 
   main {
@@ -231,6 +286,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
     padding: 6px 2px 14px;
   }
   .section-title-row h3 {
@@ -242,6 +299,12 @@
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+  .section-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .btn {
@@ -276,6 +339,14 @@
     background: var(--surface-2);
     box-shadow: none;
   }
+  .btn.success-soft {
+    background: rgba(52, 199, 89, 0.12);
+    color: #248a3d;
+  }
+  .btn.success-soft:hover {
+    background: rgba(52, 199, 89, 0.2);
+    box-shadow: none;
+  }
   .btn.danger {
     background: rgba(255, 59, 48, 0.1);
     color: #ff3b30;
@@ -287,7 +358,7 @@
   .btn.sm { padding: 6px 14px; font-size: 12.5px; }
   .btn.xs { padding: 4px 10px; font-size: 11.5px; }
 
-  select, input[type="number"]:not(.mc-tgt-input), input[type="text"], input[type="datetime-local"] {
+  select, input[type="number"]:not(.mc-tgt-input), input[type="text"], input[type="datetime-local"], input[type="date"] {
     background: var(--surface);
     border: 1px solid transparent;
     color: var(--text);
@@ -547,6 +618,15 @@
     gap: 16px;
     margin-bottom: 24px;
   }
+  .mp-grid.list-mode {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .mp-grid.list-mode .mp-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px 18px;
+  }
   .mp-card {
     background: var(--card);
     border: 1px solid var(--line);
@@ -561,7 +641,31 @@
     box-shadow: var(--shadow-hover);
     border-color: color-mix(in srgb, var(--mc) 35%, transparent);
   }
-  .mp-card:active { transform: scale(0.99); }
+  .mp-card.dragging, .card.dragging {
+    opacity: 0.72;
+    transform: scale(1.02);
+    box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.22);
+    z-index: 20;
+  }
+  .drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    color: var(--muted-light);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    font-size: 14px;
+    letter-spacing: -1px;
+    flex: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  .drag-handle:hover { background: var(--surface); color: var(--text); }
+  .drag-handle:active { cursor: grabbing; }
+
   .mp-jump {
     font-size: 12px;
     font-weight: 600;
@@ -580,7 +684,7 @@
   .mp-head {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 18px;
   }
   .mp-icon {
@@ -671,7 +775,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
   .mc-name {
     font-size: 13.5px;
@@ -681,6 +785,13 @@
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
+    min-width: 0;
+  }
+  .mc-head-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
   }
   .mc-stats-pair {
     display: grid;
@@ -763,8 +874,8 @@
     margin-top: auto;
     padding-top: 4px;
   }
-  .mc-btns { display: flex; gap: 8px; width: 100%; }
-  .mc-btns .btn { flex: 1; }
+  .mc-btns { display: flex; gap: 6px; width: 100%; }
+  .mc-btns .btn { flex: 1; padding: 7px 10px; font-size: 12px; }
 
   .total-panel {
     display: flex;
@@ -794,16 +905,41 @@
     border-radius: 99px;
   }
 
-  .subgroup { margin-bottom: 24px; }
+  .subgroup {
+    margin-bottom: 26px;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  .subgroup.dragging {
+    opacity: 0.72;
+    transform: scale(0.99);
+  }
   .subgroup-title {
-    font-size: 12.5px;
-    color: var(--muted);
-    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px 0;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--mc, var(--theme));
+    border-radius: 12px;
+    font-size: 14.5px;
     font-weight: 700;
-    margin: 0 0 12px 4px;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    box-shadow: var(--shadow-sm);
+  }
+  .subgroup-count {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface);
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-left: auto;
   }
 
-  canvas#mainChart { width: 100%; height: 300px; display: block; }
+  canvas#mainChart, canvas#reviewChart { width: 100%; height: 280px; display: block; }
   .chart-note {
     color: var(--muted);
     font-size: 12.5px;
@@ -826,6 +962,151 @@
     border-radius: 99px;
     font-weight: 600;
     color: var(--text-secondary);
+  }
+
+  /* ---------- Review 页面 ---------- */
+  .review-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .review-filter-bar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .review-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+  }
+  .rs-item { display: flex; flex-direction: column; gap: 2px; }
+  .rs-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .rs-val { font-size: 17px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .review-toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .review-toolbar input { flex: 1; min-width: 200px; }
+  .review-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    margin-bottom: 10px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .review-item:hover { background: var(--surface-2); }
+  .review-item.selected {
+    background: #ffffff;
+    border-color: #af52de;
+    box-shadow: var(--shadow-sm);
+  }
+  .review-item:last-child { margin-bottom: 0; }
+  .review-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+  .review-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    flex: none;
+  }
+  .review-meta { min-width: 0; }
+  .review-title {
+    font-weight: 700;
+    font-size: 14.5px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .review-round-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #af52de;
+    background: rgba(175, 82, 222, 0.12);
+    padding: 1px 7px;
+    border-radius: 99px;
+  }
+  .review-mod-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 99px;
+  }
+  .review-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .review-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+  .review-vals {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .review-achieved {
+    font-size: 15px;
+    font-weight: 700;
+    color: #248a3d;
+  }
+  .review-target {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .color-swatches {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 99px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.active {
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px #fff inset;
   }
 
   .rec-row {
@@ -899,8 +1180,11 @@
   .records-list {
     flex: 1;
     overflow-y: auto;
-    padding: 8px 24px 24px;
+    padding: 8px 24px 20px;
     -webkit-overflow-scrolling: touch;
+  }
+  .records-list.scrollable {
+    max-height: 390px;
   }
   .rec-group { margin-top: 16px; }
   .rec-group:first-child { margin-top: 6px; }
@@ -930,7 +1214,8 @@
     padding: 20px;
   }
   .modal[hidden] { display: none; }
-  #modal { z-index: 120; }
+  #modal, #completeGoalModal, #addModuleModal { z-index: 120; }
+  #calEventModal { z-index: 130; }
   .modal-box {
     width: 100%;
     max-width: 420px;
@@ -1061,13 +1346,15 @@
     .topbar-inner { padding: 10px 14px; gap: 10px; }
     .brand { font-size: 16px; }
     .tabs {
+      order: 3;
       width: 100%;
       overflow-x: auto;
       flex-wrap: nowrap;
       scrollbar-width: none;
     }
     .tabs::-webkit-scrollbar { display: none; }
-    .tabs button { flex: none; padding: 7px 13px; font-size: 13px; }
+    .tabs button { flex: none; padding: 7px 12px; font-size: 13px; }
+    .top-actions { margin-left: auto; }
 
     .kpis { grid-template-columns: 1fr; gap: 10px; }
     .kpi { padding: 16px 18px; }
@@ -1078,7 +1365,7 @@
     .data-grid { grid-template-columns: 1fr; }
     .panel { padding: 18px; }
 
-    canvas#mainChart { height: 240px; }
+    canvas#mainChart, canvas#reviewChart { height: 230px; }
 
     .modal { align-items: flex-end; padding: 0; }
     .modal-box {
@@ -1131,6 +1418,7 @@
     input[type="number"]:not(.mc-tgt-input),
     input[type="text"],
     input[type="datetime-local"],
+    input[type="date"],
     input[type="search"],
     input[type="email"],
     input[type="password"],
@@ -1138,7 +1426,6 @@
     textarea {
       font-size: 16px !important;
     }
-    .tgt-inp input { width: 88px; font-size: 16px !important; }
     .records-toolbar input,
     .records-toolbar select { font-size: 16px !important; }
   }
@@ -1172,6 +1459,7 @@
     input[type="number"]:not(.mc-tgt-input),
     input[type="text"],
     input[type="datetime-local"],
+    input[type="date"],
     input[type="search"],
     input[type="email"],
     input[type="password"],
@@ -1180,6 +1468,659 @@
       font-size: 16px !important;
     }
   }
+
+  .manage-mod-bar {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    margin-bottom: 14px;
+  }
+  .manage-mod-bar input.mm-icon { text-align: center; font-size: 18px !important; padding: 6px 4px; }
+  .archived-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border-radius: var(--radius-xs);
+    margin-bottom: 8px;
+  }
+  .archived-row:last-child { margin-bottom: 0; }
+
+
+  .review-status-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+  .review-status-badge.completed {
+    background: rgba(52, 199, 89, 0.14);
+    color: #248a3d;
+  }
+  .review-status-badge.ended {
+    background: rgba(255, 159, 10, 0.15);
+    color: #b45309;
+  }
+  .cg-status-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .cg-status-seg button {
+    border: 0;
+    background: transparent;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.18s;
+  }
+  .cg-status-seg button.active.completed {
+    background: #ffffff;
+    color: #248a3d;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .cg-status-seg button.active.ended {
+    background: #ffffff;
+    color: #b45309;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+
+  .review-items-scroll.scrollable {
+    max-height: 540px;
+    overflow-y: auto;
+    padding-right: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+
+  .view-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--theme);
+    margin-bottom: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .view-kicker::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--theme);
+  }
+  .overview-block {
+    margin-bottom: 24px;
+  }
+  .overview-block .panel {
+    margin-bottom: 0;
+  }
+  .kpi::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--kc, var(--theme)), color-mix(in srgb, var(--kc, var(--theme)) 35%, transparent));
+  }
+  .kpi::after {
+    content: '';
+    position: absolute;
+    right: -18px;
+    top: -18px;
+    width: 90px;
+    height: 90px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--kc, var(--theme)) 12%, transparent) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .kpi-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface);
+    padding: 3px 9px;
+    border-radius: 99px;
+    width: fit-content;
+  }
+  .momentum-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .m-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--line);
+    padding: 2px 9px;
+    border-radius: 99px;
+  }
+
+
+  /* ---------- 行动手帐 (Journal) 页面 ---------- */
+  .journal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .upcoming-list, .todo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .up-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-radius: 12px;
+    border-left: 4px solid var(--uc, #007aff);
+  }
+  .up-title {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .up-date {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .up-cd {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: rgba(0, 122, 255, 0.1);
+    color: #007aff;
+    white-space: nowrap;
+    flex: none;
+  }
+  .up-cd.today { background: rgba(255, 59, 48, 0.12); color: #ff3b30; }
+  .up-cd.soon { background: rgba(255, 159, 10, 0.14); color: #d97706; }
+
+  .todo-add-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .todo-add-row input { flex: 1; min-width: 0; }
+
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    background: var(--surface);
+    border-radius: 11px;
+    transition: opacity 0.2s, background 0.15s;
+  }
+  .todo-item:hover { background: var(--surface-2); }
+  .todo-item.done {
+    opacity: 0.55;
+    background: rgba(118, 118, 128, 0.08);
+  }
+  .todo-chk {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--muted-light);
+    background: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex: none;
+    font-size: 12px;
+    color: #fff;
+    transition: all 0.15s;
+  }
+  .todo-item.done .todo-chk {
+    background: var(--muted);
+    border-color: var(--muted);
+  }
+  .todo-text {
+    flex: 1;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .todo-item.done .todo-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .todo-del {
+    border: 0;
+    background: transparent;
+    color: var(--muted-light);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .todo-del:hover { color: #ff3b30; background: rgba(255, 59, 48, 0.1); }
+
+  .todo-upcoming-box {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line-strong);
+  }
+  .todo-upcoming-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .todo-ref-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px dashed rgba(0, 122, 255, 0.28);
+    background: rgba(0, 122, 255, 0.04);
+    font-size: 12.5px;
+    margin-bottom: 6px;
+  }
+  .todo-ref-item:last-child { margin-bottom: 0; }
+
+  /* ---------- Apple 风格日历 ---------- */
+  .cal-wrap {
+    display: block;
+  }
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .cal-month-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .cal-cell {
+    min-height: 102px;
+    padding: 8px 9px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid transparent;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: all 0.15s;
+    overflow: hidden;
+  }
+  .cal-cell:hover { background: var(--surface-2); }
+  .cal-cell.other { opacity: 0.42; }
+  .cal-cell.selected {
+    background: #ffffff;
+    border-color: var(--theme);
+    box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--theme) 30%, transparent);
+  }
+  .cal-cell-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .cal-num {
+    font-size: 12.5px;
+    font-weight: 700;
+    width: 22px;
+    height: 22px;
+    border-radius: 99px;
+    display: grid;
+    place-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .cal-cell.today .cal-num {
+    background: #ff3b30;
+    color: #ffffff;
+  }
+  .cal-hol {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #ff3b30;
+    background: rgba(255, 59, 48, 0.1);
+    padding: 1px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 54px;
+  }
+  .cal-ev-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .cal-ev-del {
+    opacity: 0.75;
+    font-size: 10px;
+    cursor: pointer;
+    flex: none;
+  }
+  .cal-ev-del:hover { opacity: 1; }
+  .cal-todo-pill {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: rgba(0, 0, 0, 0.06);
+    border-left: 2px solid var(--muted);
+    padding: 1px 4px;
+    border-radius: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cal-todo-pill.done { text-decoration: line-through; opacity: 0.55; }
+
+  .cal-detail {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+  }
+  .cal-detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .cal-detail-head h4 { margin: 0; font-size: 15.5px; font-weight: 700; }
+
+  /* ---------- 总览页今日待办浮窗 ---------- */
+  .todo-float {
+    position: fixed;
+    right: 22px;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    z-index: 80;
+    width: min(330px, calc(100vw - 28px));
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--line-strong);
+    border-radius: 20px;
+    box-shadow: 0 18px 48px -12px rgba(0, 0, 0, 0.22);
+    overflow: hidden;
+    transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .todo-float.collapsed {
+    width: auto;
+    border-radius: 99px;
+  }
+  .todo-float[hidden] { display: none; }
+  .tf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 16px;
+    cursor: pointer;
+    background: rgba(245, 245, 247, 0.65);
+    border-bottom: 1px solid var(--line);
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+  .todo-float.collapsed .tf-head {
+    border-bottom: 0;
+    padding: 10px 16px;
+    background: #1d1d1f;
+    color: #ffffff;
+  }
+  .tf-body {
+    padding: 12px 14px 14px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .todo-float.collapsed .tf-body { display: none; }
+
+  @media (max-width: 900px) {
+    .journal-grid { grid-template-columns: 1fr; }
+    .cal-wrap { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .cal-days { gap: 2px; }
+    .cal-weekdays { gap: 2px; }
+    .cal-cell { min-height: 68px; padding: 3px 2px; border-radius: 8px; }
+    .cal-num { width: 18px; height: 18px; font-size: 11px; }
+    .cal-hol { display: none; }
+    .cal-ev-pill, .cal-todo-pill {
+      font-size: 9.5px;
+      padding: 2px 3px;
+      line-height: 1.2;
+      white-space: normal;
+      word-break: break-all;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .cal-more-pill { font-size: 9.5px; padding: 1px 2px; }
+    .todo-float { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  }
+
+
+  .journal-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 45, 85, 0.24);
+    background: rgba(255, 45, 85, 0.08);
+    color: #ff2d55;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    flex: none;
+    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .journal-icon-btn:hover {
+    background: rgba(255, 45, 85, 0.16);
+    transform: translateY(-1px);
+  }
+  .journal-icon-btn.active {
+    background: #ff2d55;
+    color: #ffffff;
+    border-color: #ff2d55;
+    box-shadow: 0 4px 12px -4px rgba(255, 45, 85, 0.55);
+  }
+  .journal-icon-btn svg { width: 17px; height: 17px; }
+
+  .journal-mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .jms-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .jms-item + .jms-item {
+    border-left: 1px solid var(--line);
+    padding-left: 8px;
+  }
+  .jms-val {
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+
+  .cal-cell.drag-over {
+    background: color-mix(in srgb, var(--theme) 12%, #ffffff);
+    border-color: var(--theme);
+    transform: scale(1.02);
+  }
+  .cal-ev-pill {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .cal-ev-pill.log-kind {
+    background: rgba(175, 82, 222, 0.14) !important;
+    color: #7e22ce;
+    border-left: 3px solid var(--evc, #af52de);
+  }
+  .cal-more-pill {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--theme);
+    background: color-mix(in srgb, var(--theme) 10%, transparent);
+    padding: 1px 6px;
+    border-radius: 4px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .cal-more-pill:hover {
+    background: color-mix(in srgb, var(--theme) 18%, transparent);
+  }
+  .cycle-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .cycle-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-radius: 12px;
+    border-left: 4px solid var(--cc, #af52de);
+  }
+  .cycle-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .cycle-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .cycle-days {
+    font-size: 12px;
+    font-weight: 700;
+    color: #7e22ce;
+    background: rgba(175, 82, 222, 0.12);
+    padding: 2px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+
+  .journal-search-wrap {
+    margin-bottom: 14px;
+  }
+  .journal-search-inp {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.72) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 12px !important;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+  }
+  .journal-search-results {
+    margin-top: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 8px 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .jsr-head {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 2px 4px 6px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .jsr-scroll.scrollable {
+    max-height: 162px;
+    overflow-y: auto;
+    padding-right: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .jsr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12.5px;
+  }
+  .jsr-row:last-child { border-bottom: 0; }
+
 </style>
 </head>
 <body>
@@ -1188,30 +2129,88 @@
   <div class="topbar-inner">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M7 17L17 7"/><path d="M7 7h10v10"/>
+        <svg viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="14" stroke="#2e2e34" stroke-width="2.2"/>
+          <path d="M18 4 A14 14 0 1 1 4 18" stroke="#6e6e78" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M12.5 23.5L23.5 12.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14.5 12.5H23.5V21.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
       <div>ASCEND<span>.</span></div>
     </div>
-    <nav class="tabs" id="tabs">
-      <button data-view="overview">📊 总览</button>
-      <button data-view="body">💪 身体</button>
-      <button data-view="asset">💰 资产</button>
-      <button data-view="career">🚀 志业</button>
-      <button data-view="data">🗂️ 数据</button>
-    </nav>
+
+    <nav class="tabs" id="tabs"></nav>
+
+    <div class="top-actions">
+      <button type="button" class="journal-icon-btn" id="openJournalBtn" title="行动手帐" aria-label="行动手帐">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          <path d="M9 7h7"/><path d="M9 11h5"/>
+        </svg>
+      </button>
+      <button type="button" class="util-btn" id="openAddModBtn" title="新增自定义模块">＋ 模块</button>
+      <button type="button" class="util-btn" id="openDataBtn" title="数据导出与备份">🗂️ 数据</button>
+    </div>
   </div>
 </header>
 
-<main>
+<main id="mainWrap">
   <section id="view-overview" class="view active"></section>
-  <section id="view-body" class="view"></section>
-  <section id="view-asset" class="view"></section>
-  <section id="view-career" class="view"></section>
+  <section id="view-review" class="view"></section>
+  <section id="view-journal" class="view"></section>
   <section id="view-data" class="view"></section>
 </main>
 
+
+<!-- 日历事项弹窗（支持新增/编辑/删除，区分日程与周期生活记录） -->
+<div class="modal" id="calEventModal" hidden>
+  <div class="modal-box">
+    <h3 id="ceModalTitle">📅 添加日历事项</h3>
+    <div class="cg-status-seg" id="ceKindSeg">
+      <button type="button" data-kind="schedule" class="completed active">📅 日程 / 临近事项</button>
+      <button type="button" data-kind="log" class="ended">🔄 周期 / 生活记录</button>
+    </div>
+    <label class="field"><span>事项名称</span><input type="text" id="ceTitle" placeholder="例如：体检、例假、洗猫砂盆..." /></label>
+    <label class="field"><span>日期</span><input type="date" id="ceDate" /></label>
+    <label class="field"><span>时间（可选）</span><input type="time" id="ceTime" /></label>
+    <div class="field">
+      <span>标注颜色</span>
+      <div class="color-swatches" id="ceColors"></div>
+    </div>
+    <label class="field"><span>备注（可选）</span><input type="text" id="ceNote" placeholder="地点或补充说明..." /></label>
+    <div class="modal-actions">
+      <button type="button" class="btn danger" id="ceDelete" style="margin-right:auto" hidden>🗑️ 删除</button>
+      <button type="button" class="btn ghost" id="ceCancel">取消</button>
+      <button type="button" class="btn" id="ceSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 单日全部事项弹窗（当某日内容过多时点击 +N 展开） -->
+<div class="modal" id="dayEventsModal" hidden>
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+      <h3 id="deTitle" style="margin:0">当日事项</h3>
+      <button type="button" class="btn sm" id="deAddBtn">＋ 添加</button>
+    </div>
+    <div id="deList" style="max-height:55vh;overflow-y:auto"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="deClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 首页今日待办浮窗 -->
+<div class="todo-float collapsed" id="todoFloatWidget" hidden>
+  <div class="tf-head" id="tfToggle">
+    <span id="tfTitle">✅ 今日待办</span>
+    <span id="tfArrow" style="font-size:11px;opacity:.75">展开 ▲</span>
+  </div>
+  <div class="tf-body" id="tfBody"></div>
+</div>
+
+<!-- 记录弹窗 -->
 <div class="modal" id="modal" hidden>
   <div class="modal-box">
     <h3 id="modalTitle">新增记录</h3>
@@ -1226,6 +2225,43 @@
   </div>
 </div>
 
+<!-- 目标结项弹窗（支持目标完成 & 到期未完成结束） -->
+<div class="modal" id="completeGoalModal" hidden>
+  <div class="modal-box">
+    <h3 id="cgTitle">🏁 结项归档</h3>
+    <div class="cg-status-seg" id="cgStatusSeg">
+      <button type="button" data-status="completed" class="completed active">🏆 目标完成</button>
+      <button type="button" data-status="ended" class="ended">⏱️ 目标结束（未完成）</button>
+    </div>
+    <div class="modal-hint" id="cgSummary" style="margin-top:0"></div>
+    <label class="field"><span id="cgTimeLabel">完成时间</span><input type="datetime-local" id="cgTime" /></label>
+    <label class="field"><span id="cgValLabel">达成数值</span><input type="number" step="any" id="cgValue" /></label>
+    <label class="field"><span>复盘备注（可选）</span><input type="text" id="cgNote" placeholder="记录此刻的收获、未完成原因或下一步计划..." /></label>
+    <div class="modal-actions">
+      <button class="btn ghost" id="cgCancel">取消</button>
+      <button class="btn" id="cgSave">确认归档至 Review</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新增模块弹窗 -->
+<div class="modal" id="addModuleModal" hidden>
+  <div class="modal-box">
+    <h3>＋ 新增模块</h3>
+    <label class="field"><span>模块名称</span><input type="text" id="amName" placeholder="例如：学习、健康、生活" /></label>
+    <label class="field"><span>图标 Emoji</span><input type="text" id="amIcon" value="✨" maxlength="4" /></label>
+    <div class="field">
+      <span>主题颜色</span>
+      <div class="color-swatches" id="amColors"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="amCancel">取消</button>
+      <button class="btn" id="amSave">创建模块</button>
+    </div>
+  </div>
+</div>
+
+<!-- 记录管理面板 -->
 <div class="modal" id="recordsModal" hidden>
   <div class="modal-box records-box">
     <div class="records-head">
@@ -1235,8 +2271,9 @@
       </div>
       <button class="btn ghost sm" id="recordsClose">关闭</button>
     </div>
-    <div class="records-toolbar">
-      <input type="text" id="recordsSearch" placeholder="搜索备注 / 数值..." />
+    <div class="records-toolbar" style="flex-wrap:wrap">
+      <input type="text" id="recordsSearch" placeholder="搜索备注 / 数值 / 日期(如 11-29)..." />
+      <input type="date" id="recordsDateSearch" title="按指定日期筛选" />
       <select id="recordsSort">
         <option value="desc">最新在前</option>
         <option value="asc">最早在前</option>
@@ -1246,15 +2283,24 @@
   </div>
 </div>
 
+<!-- 指标管理弹窗 -->
 <div class="modal" id="manageModal" hidden>
   <div class="modal-box wide">
-    <h3>⚙️ 管理指标 · <span id="manageModName"></span></h3>
+    <h3>⚙️ 管理模块与指标 · <span id="manageModName"></span></h3>
+    <div class="manage-mod-bar">
+      <input class="mm-icon" id="mmIcon" maxlength="4" title="模块图标 Emoji" />
+      <input id="mmName" type="text" placeholder="模块名称" />
+      <div class="color-swatches" id="mmColors"></div>
+    </div>
     <div class="manage-head">
       <span>图标</span><span>指标名称</span><span>单位</span><span>等级体系</span>
       <span>年度目标</span><span>方向</span><span>统计</span><span>分组</span><span>备注提示</span><span></span>
     </div>
     <div class="manage-list" id="manageList"></div>
-    <button class="btn ghost sm" id="addMetricBtn">＋ 添加指标</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn ghost sm" id="addMetricBtn">＋ 添加指标</button>
+      <button class="btn danger sm" id="delModuleBtn" style="margin-left:auto" hidden>🗑️ 删除此模块</button>
+    </div>
     <div class="modal-hint" style="margin-top:14px">
       <b>达成方向</b>：<b>越高越好</b>（胸围、臂围、文章数、资产金额、语言等级）；<b>越低越好</b>（体重、腰围、臀围等需要控制的指标）。<br>
       <b>统计方式</b>：快照 = 记录当前实际值（体重、资产市值）；累加 = 记录每次新增数量（文章篇数）。<br>
@@ -1268,6 +2314,7 @@
   </div>
 </div>
 
+<!-- 确认弹窗 -->
 <div class="modal" id="confirmModal" hidden>
   <div class="modal-box" style="max-width:380px">
     <h3 id="confirmTitle">请确认</h3>
@@ -1319,16 +2366,34 @@ function showConfirm(msg){
 }
 
 const SCALES = {
-  ''     : { label:'普通数值', levels:null },
-  cefr   : { label:'CEFR · A1–C2', levels:['A1','A2','B1','B2','C1','C2'] },
-  jlpt   : { label:'JLPT · N5–N1', levels:['N5','N4','N3','N2','N1'] },
-  topik  : { label:'TOPIK · 1–6级', levels:['TOPIK 1','TOPIK 2','TOPIK 3','TOPIK 4','TOPIK 5','TOPIK 6'] },
-  hsk    : { label:'HSK · 1–6级', levels:['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6'] }
+  ''     : { label:'普通数值', group:'', levels:null },
+  cefr   : { label:'CEFR · A1–C2（通用欧洲）', group:'语言等级 · 欧洲与英语', levels:['A1','A2','B1','B2','C1','C2'] },
+  ielts  : { label:'IELTS 雅思 · 4.5–9.0', group:'语言等级 · 欧洲与英语', levels:['4.5','5.0','5.5','6.0','6.5','7.0','7.5','8.0','8.5','9.0'] },
+  toefl  : { label:'TOEFL 托福 · 60–115+', group:'语言等级 · 欧洲与英语', levels:['60+','80+','90+','100+','110+','115+'] },
+  cet    : { label:'英语四六级 / 专四专八', group:'语言等级 · 欧洲与英语', levels:['CET-4','CET-6','TEM-4','TEM-8'] },
+  delf   : { label:'法语 DELF/DALF · A1–C2', group:'语言等级 · 欧洲与英语', levels:['DELF A1','DELF A2','DELF B1','DELF B2','DALF C1','DALF C2'] },
+  dele   : { label:'西班牙语 DELE · A1–C2', group:'语言等级 · 欧洲与英语', levels:['DELE A1','DELE A2','DELE B1','DELE B2','DELE C1','DELE C2'] },
+  goethe : { label:'德语 Goethe · A1–C2', group:'语言等级 · 欧洲与英语', levels:['Goethe A1','Goethe A2','Goethe B1','Goethe B2','Goethe C1','Goethe C2'] },
+  jlpt   : { label:'日语 JLPT · N5–N1', group:'语言等级 · 东亚与其他', levels:['N5','N4','N3','N2','N1'] },
+  topik  : { label:'韩语 TOPIK · 1–6级', group:'语言等级 · 东亚与其他', levels:['TOPIK 1','TOPIK 2','TOPIK 3','TOPIK 4','TOPIK 5','TOPIK 6'] },
+  hsk    : { label:'中文 HSK · 1–6级', group:'语言等级 · 东亚与其他', levels:['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6'] },
+  torfl  : { label:'俄语 ТРКИ · A1–C2', group:'语言等级 · 东亚与其他', levels:['ТЭУ(A1)','ТБУ(A2)','ТРКИ-1','ТРКИ-2','ТРКИ-3','ТРКИ-4'] }
 };
 function scaleOptionsHTML(sel){
-  return Object.keys(SCALES).map(k =>
-    `<option value="${k}" ${k === sel ? 'selected' : ''}>${SCALES[k].label}</option>`
-  ).join('');
+  const groups = [];
+  const top = [];
+  Object.keys(SCALES).forEach(k => {
+    const item = SCALES[k];
+    const opt = `<option value="${k}" ${k === sel ? 'selected' : ''}>${item.label}</option>`;
+    if(!item.group){
+      top.push(opt);
+    } else {
+      let g = groups.find(x => x.name === item.group);
+      if(!g){ g = { name: item.group, opts: [] }; groups.push(g); }
+      g.opts.push(opt);
+    }
+  });
+  return top.join('') + groups.map(g => `<optgroup label="${g.name}">${g.opts.join('')}</optgroup>`).join('');
 }
 
 function uid(){
@@ -1336,6 +2401,8 @@ function uid(){
 }
 
 const LOWER_IDS = ['weight', 'waist', 'hip'];
+const CORE_MOD_IDS = ['body', 'asset', 'career'];
+const MODULE_COLORS = ['#007aff', '#34c759', '#ff9f0a', '#ff2d55', '#af52de', '#5856d6', '#00c7be'];
 
 function DEFAULT_MODULES(){
   return [
@@ -1380,7 +2447,26 @@ const STALE_DAYS = 7;
 
 function normalizeDB(d){
   if(!d.modules) d.modules = DEFAULT_MODULES();
+  if(!Array.isArray(d.completedGoals)) d.completedGoals = [];
+  if(!Array.isArray(d.archivedModules)) d.archivedModules = [];
+  if(!d.journal || typeof d.journal !== 'object') d.journal = {};
+  if(!Array.isArray(d.journal.todos)) d.journal.todos = [];
+  if(!Array.isArray(d.journal.events)) d.journal.events = [];
+  d.completedGoals.forEach(g => {
+    if(!g.id) g.id = 'cg_' + uid();
+    if(!Array.isArray(g.records)) g.records = [];
+    if(!g.agg) g.agg = 'last';
+    if(!g.direction) g.direction = 'higher';
+    if(!g.status) g.status = 'completed';
+  });
+  if(!d.ui) d.ui = {};
+  if(!d.ui.mpLayout) d.ui.mpLayout = 'grid';
+  if(!Array.isArray(d.ui.overviewOrder)) d.ui.overviewOrder = ['modules', 'chart'];
+
   d.modules.forEach(mod => {
+    if(!mod.id) mod.id = 'mod_' + uid();
+    if(!mod.color) mod.color = '#007aff';
+    if(!mod.icon) mod.icon = '📌';
     if(!mod.metrics) mod.metrics = [];
     mod.metrics.forEach(m => {
       if(!m.id) m.id = uid();
@@ -1427,11 +2513,11 @@ function loadDB(){
             }
           }
         }));
-        return normalizeDB({ v:2, modules: mods });
+        return normalizeDB({ v:2, modules: mods, completedGoals: [] });
       }
     }
   }catch(e){}
-  return { v:2, modules: DEFAULT_MODULES() };
+  return normalizeDB({ v:2, modules: DEFAULT_MODULES(), completedGoals: [] });
 }
 
 let db = loadDB();
@@ -1497,6 +2583,25 @@ function getProgress(id){
     return 1 + (tgt - cur) / tgt;
   }
   return tgt / cur;
+}
+
+function moduleProgress(mod){
+  const targeted = mod.metrics.filter(m => getTarget(m.id) > 0);
+  if(!targeted.length) return null;
+  let sum = 0;
+  let completedCount = 0;
+  targeted.forEach(m => {
+    const p = getProgress(m.id);
+    if(p !== null){
+      if(p >= 1) completedCount++;
+      sum += Math.max(0, Math.min(1, p));
+    }
+  });
+  return {
+    pct: (sum / targeted.length) * 100,
+    completedCount,
+    targetedCount: targeted.length
+  };
 }
 
 function lastUpdateTs(){
@@ -1592,40 +2697,76 @@ function svgRingHTML(pct, color, size = 48, stroke = 4.5, fontSize = 11.5){
   </div>`;
 }
 
-/* =========================================================
-   Minecraft 风格像素小人动画
-   - 按 5% 划分 21 个阶段 (0% ~ 100%)
-   - 每完成 10% (Tier 0 ~ Tier 10) 角色外观、装备与特效发生明显进化
-   ========================================================= */
+function enablePointerSort(container, itemSelector, handleSelector, onFinish){
+  if(!container) return;
+  let draggingEl = null;
+  let startOrder = '';
+
+  container.addEventListener('pointerdown', e => {
+    const handle = handleSelector ? e.target.closest(handleSelector) : e.target.closest(itemSelector);
+    if(!handle) return;
+    const item = handle.closest(itemSelector);
+    if(!item || item.parentElement !== container) return;
+
+    e.preventDefault();
+    draggingEl = item;
+    startOrder = [...container.querySelectorAll(itemSelector)].map(x => x.dataset.sortId).join(',');
+    draggingEl.classList.add('dragging');
+    try { handle.setPointerCapture(e.pointerId); } catch(err){}
+
+    const onMove = (ev) => {
+      if(!draggingEl) return;
+      const cx = ev.clientX, cy = ev.clientY;
+      const siblings = [...container.querySelectorAll(itemSelector)].filter(el => el !== draggingEl);
+      for(const sib of siblings){
+        const r = sib.getBoundingClientRect();
+        if(cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom){
+          const all = [...container.children];
+          const dragIdx = all.indexOf(draggingEl);
+          const sibIdx = all.indexOf(sib);
+          if(dragIdx < sibIdx){
+            container.insertBefore(draggingEl, sib.nextSibling);
+          } else {
+            container.insertBefore(draggingEl, sib);
+          }
+          break;
+        }
+      }
+    };
+
+    const onUp = () => {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onUp);
+      if(!draggingEl) return;
+      draggingEl.classList.remove('dragging');
+      draggingEl = null;
+
+      const newIds = [...container.querySelectorAll(itemSelector)].map(x => x.dataset.sortId).filter(Boolean);
+      if(newIds.join(',') !== startOrder && onFinish){
+        onFinish(newIds);
+      }
+    };
+
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onUp);
+  });
+}
+
 let pixelAnimRaf = null;
-let pixelPreviewStep = null; // null = 跟随真实全体进度; 0..20 = 点击按 5% 预览
+let pixelPreviewStep = null;
 
 const TIER_NAMES = [
-  '瞌睡小猫', // 0-9%
-  '草帽田园', // 10-19%
-  '墨镜滑板', // 20-29%
-  '紫帽巫师', // 30-39%
-  '白帽大厨', // 40-49%
-  '潮流DJ',   // 50-59%
-  '太空宇航', // 60-69%
-  '樱花忍者', // 70-79%
-  '超级英雄', // 80-89%
-  '圣光天使', // 90-99%
-  '传奇猫王'  // 100%
+  '瞌睡小猫', '草帽田园', '墨镜滑板', '紫帽巫师', '白帽大厨',
+  '潮流DJ', '太空宇航', '樱花忍者', '超级英雄', '圣光天使', '传奇猫王'
 ];
 
 const TIER_SKY = [
-  ['#e2e8f0', '#cbd5e1'], // 0: 暮色瞌睡
-  ['#fef9c3', '#dcfce7'], // 1: 清晨草帽
-  ['#dbeafe', '#eff6ff'], // 2: 晴空滑板
-  ['#ede9fe', '#ddd6fe'], // 3: 魔法紫夜
-  ['#ffedd5', '#fed7aa'], // 4: 暖阳厨房
-  ['#ccfbf1', '#e0f2fe'], // 5: 霓虹电音
-  ['#0f172a', '#1e293b'], // 6: 深空宇宙
-  ['#ffe4e6', '#fecdd3'], // 7: 樱花落日
-  ['#dbeafe', '#bfdbfe'], // 8: 闪电蓝天
-  ['#fef3c7', '#fde68a'], // 9: 圣光金晨
-  ['#fef08a', '#fae8ff']  // 10: 荣耀巅峰
+  ['#e2e8f0', '#cbd5e1'], ['#fef9c3', '#dcfce7'], ['#dbeafe', '#eff6ff'],
+  ['#ede9fe', '#ddd6fe'], ['#ffedd5', '#fed7aa'], ['#ccfbf1', '#e0f2fe'],
+  ['#0f172a', '#1e293b'], ['#ffe4e6', '#fecdd3'], ['#dbeafe', '#bfdbfe'],
+  ['#fef3c7', '#fde68a'], ['#fef08a', '#fae8ff']
 ];
 
 function startPixelHero(avgPct){
@@ -1666,50 +2807,40 @@ function startPixelHero(avgPct){
     }
 
     ctx.clearRect(0, 0, 96, 96);
-
     const t = ts * 0.001;
 
-    // 太空 / 高阶背景星星或太阳
     if(tier10 === 6){
-      // 太空闪烁星星
       px(5, 4, 1, 1, '#ffffff');
       px(26, 6, 1, 1, '#fde047');
       px(8, 12, 1, 1, '#93c5fd');
       px(24, 15, 1, 1, '#ffffff');
       if(Math.sin(t * 4) > 0) px(15, 3, 1, 1, '#f8fafc');
     } else if(isHalf){
-      // +5% 半档：右上角出现闪亮像素太阳/星徽
       px(25, 3, 3, 3, '#fbbf24');
       px(26, 2, 1, 5, '#fde047');
       px(24, 4, 5, 1, '#fde047');
     }
 
-    // 地面块（随主题变化）
     const groundTop = tier10 === 6 ? '#64748b' : (tier10 === 3 ? '#7e22ce' : (tier10 === 7 ? '#f43f5e' : '#5cb85c'));
     const groundMid = tier10 === 6 ? '#475569' : (tier10 === 3 ? '#6b21a8' : (tier10 === 7 ? '#e11d48' : '#449d44'));
     px(4, 28, 24, 1, groundTop);
     px(4, 29, 24, 1, groundMid);
     px(4, 30, 24, 2, '#5c3a21');
 
-    // 底部 5% 进度微条 (20格)
     px(6, 31, 20, 1, 'rgba(0,0,0,0.28)');
     if(step5 > 0){
       const xpColor = tier10 === 10 ? '#ffd60a' : (tier10 >= 6 ? '#38bdf8' : '#4ade80');
       px(6, 31, step5, 1, xpColor);
     }
 
-    // 动作参数
-    let bobY = 0;
-    let pawSwing = 0;
-    let tailWag = Math.round(Math.sin(t * (2.5 + step5 * 0.35)));
+    let bobY = 0, pawSwing = 0;
+    const tailWag = Math.round(Math.sin(t * (2.5 + step5 * 0.35)));
 
     if(tier10 === 0){
       bobY = Math.sin(t * (isHalf ? 3.2 : 2.0)) > 0.3 ? 1 : 0;
     } else if(tier10 === 6 || tier10 === 8 || tier10 === 9){
-      // 太空失重 / 英雄悬浮 / 天使飞翔
       bobY = Math.round(Math.sin(t * (isHalf ? 4.5 : 3.2)) * 2 - 2);
     } else if(tier10 === 10){
-      // 100% 欢呼大跳
       bobY = Math.round(-Math.max(0, Math.sin(t * 6.5)) * 5);
     } else {
       const spd = 5 + step5 * 0.45;
@@ -1718,11 +2849,9 @@ function startPixelHero(avgPct){
       pawSwing = Math.round(cyc * 1.8);
     }
 
-    // 地面阴影
     const shadowW = Math.max(6, 12 + bobY);
     px(16 - shadowW/2, 27, shadowW, 1, 'rgba(0,0,0,0.14)');
 
-    // 主题粒子特效
     const spawnMs = tier10 === 0 ? 900 : (isHalf ? 150 : 240);
     if(ts - lastSpawn > spawnMs){
       lastSpawn = ts;
@@ -1733,15 +2862,12 @@ function startPixelHero(avgPct){
       } else if(tier10 === 5){
         particles.push({ x: 6 + Math.random()*20, y: 10, vx: (Math.random()-0.5)*0.06, vy: -0.14, life: 1, color: Math.random() > 0.5 ? '#2dd4bf' : '#f472b6' });
       } else if(tier10 === 7){
-        particles.push({ x: 4 + Math.random()*24, y: 3, vx: -0.06, vy: 0.12, life: 1, color: '#fda4af' }); // 樱花飘落
+        particles.push({ x: 4 + Math.random()*24, y: 3, vx: -0.06, vy: 0.12, life: 1, color: '#fda4af' });
       } else if(tier10 >= 8){
         const cols = tier10 === 10 ? ['#ff9f0a','#ffd60a','#007aff','#34c759','#f43f5e'] : ['#fde047','#38bdf8','#ffffff'];
         particles.push({
-          x: 5 + Math.random()*22,
-          y: 8 + Math.random()*14,
-          vx: (Math.random()-0.5)*0.12,
-          vy: -0.16,
-          life: 1,
+          x: 5 + Math.random()*22, y: 8 + Math.random()*14,
+          vx: (Math.random()-0.5)*0.12, vy: -0.16, life: 1,
           color: cols[Math.floor(Math.random()*cols.length)]
         });
       }
@@ -1749,32 +2875,20 @@ function startPixelHero(avgPct){
 
     for(let i = particles.length - 1; i >= 0; i--){
       const p = particles[i];
-      p.x += p.vx * 16;
-      p.y += p.vy * 16;
-      p.life -= 0.025;
+      p.x += p.vx * 16; p.y += p.vy * 16; p.life -= 0.025;
       if(p.life <= 0){ particles.splice(i, 1); continue; }
       ctx.globalAlpha = Math.max(0, p.life);
-      if(p.type === 'z'){
-        px(p.x, p.y, 2, 1, p.color);
-        px(p.x, p.y + 1, 1, 1, p.color);
-      } else {
-        px(p.x, p.y, 1, 1, p.color);
-      }
+      if(p.type === 'z'){ px(p.x, p.y, 2, 1, p.color); px(p.x, p.y + 1, 1, 1, p.color); }
+      else px(p.x, p.y, 1, 1, p.color);
       ctx.globalAlpha = 1;
     }
 
-    // 黑猫基准坐标
     const ox = 11;
-    const oy = (tier10 === 2 ? 7 : 9) + bobY; // 滑板时略抬高
-
-    const fur = '#18181b';
-    const furLight = '#27272a';
-    const furDark = '#09090b';
-    const earPink = '#f472b6';
-    const nosePink = '#fb7185';
+    const oy = (tier10 === 2 ? 7 : 9) + bobY;
+    const fur = '#18181b', furLight = '#27272a', furDark = '#09090b';
+    const earPink = '#f472b6', nosePink = '#fb7185';
     const eyeGlow = tier10 >= 8 ? '#38bdf8' : (tier10 === 3 ? '#c084fc' : '#facc15');
 
-    // 90-99%: 天使大白翅膀（背后）
     if(tier10 === 9){
       const flap = Math.sin(t * 7) > 0 ? -1 : 0;
       px(ox - 5, oy + 7 + flap, 5, 5, '#ffffff');
@@ -1782,25 +2896,18 @@ function startPixelHero(avgPct){
       px(ox + 9, oy + 7 + flap, 5, 5, '#ffffff');
       px(ox + 11, oy + 8 + flap, 3, 3, '#e2e8f0');
     }
-
-    // 80-89% 超级英雄红披风 / 100% 皇家红金披风
     if(tier10 === 8 || tier10 === 10){
       const capeWave = Math.sin(t * 8) > 0 ? 1 : 0;
       px(ox - 1, oy + 9, 11, 7 + capeWave, '#e11d48');
       px(ox, oy + 10, 9, 5 + capeWave, '#be123c');
-      if(tier10 === 10){
-        px(ox - 1, oy + 15 + capeWave, 11, 1, '#ffd60a'); // 金边
-      }
+      if(tier10 === 10) px(ox - 1, oy + 15 + capeWave, 11, 1, '#ffd60a');
     }
 
-    // 摇摆尾巴
-    const tx = ox + 8;
-    const ty = oy + 12 + tailWag;
+    const tx = ox + 8, ty = oy + 12 + tailWag;
     px(tx, oy + 13, 2, 2, furDark);
     px(tx + 2, ty, 2, 2, fur);
     px(tx + 3, ty - 2, 2, 2, furLight);
 
-    // 20-29%: 红色滑板
     if(tier10 === 2){
       px(ox - 2, oy + 18, 13, 2, '#ef4444');
       px(ox - 3, oy + 17, 2, 1, '#dc2626');
@@ -1809,144 +2916,91 @@ function startPixelHero(avgPct){
       px(ox + 7, oy + 20, 2, 2, '#1e293b');
     }
 
-    // 猫爪与腿
     const lPawY = oy + 14 + (pawSwing > 0 ? -1 : 0);
     const rPawY = oy + 14 + (pawSwing < 0 ? -1 : 0);
     const suitBody = tier10 === 6 ? '#f8fafc' : (tier10 === 4 ? '#ffffff' : (tier10 === 8 ? '#2563eb' : fur));
     const suitTrim = tier10 === 6 ? '#cbd5e1' : (tier10 === 4 ? '#e2e8f0' : (tier10 === 8 ? '#1d4ed8' : furLight));
 
-    px(ox + 1, lPawY, 2, 4, suitBody);
-    px(ox + 1, lPawY + 3, 2, 1, furLight);
-    px(ox + 4, rPawY, 2, 4, suitTrim);
-    px(ox + 4, rPawY + 3, 2, 1, furLight);
-    px(ox + 7, lPawY, 2, 4, suitTrim);
-    px(ox + 7, lPawY + 3, 2, 1, furLight);
+    px(ox + 1, lPawY, 2, 4, suitBody); px(ox + 1, lPawY + 3, 2, 1, furLight);
+    px(ox + 4, rPawY, 2, 4, suitTrim); px(ox + 4, rPawY + 3, 2, 1, furLight);
+    px(ox + 7, lPawY, 2, 4, suitTrim); px(ox + 7, lPawY + 3, 2, 1, furLight);
 
-    // 猫咪躯干
     px(ox + 1, oy + 8, 7, 7, suitBody);
     px(ox + 2, oy + 9, 5, 5, suitTrim);
 
-    // 服装特色细节
     if(tier10 === 4){
-      // 厨师围裙红领结 + 手持大蓝鱼
       px(ox + 3, oy + 8, 3, 1, '#ef4444');
       px(ox - 4, oy + 10, 4, 3, '#38bdf8');
       px(ox - 5, oy + 10, 1, 3, '#0284c7');
       px(ox - 2, oy + 11, 1, 1, '#ffffff');
     } else if(tier10 === 6){
-      // 宇航服胸口控制面板
       px(ox + 3, oy + 10, 3, 2, '#38bdf8');
       px(ox + 4, oy + 10, 1, 1, '#ef4444');
     } else if(tier10 === 7){
-      // 忍者背刀 + 红色忍巾
       px(ox + 8, oy + 4, 1, 7, '#cbd5e1');
       px(ox + 7, oy + 6, 3, 1, '#78350f');
       px(ox + 1, oy + 7, 7, 2, '#e11d48');
     } else if(tier10 === 8){
-      // 超级英雄金色闪电徽章
       px(ox + 4, oy + 10, 2, 1, '#fde047');
       px(ox + 3, oy + 11, 2, 1, '#fde047');
     } else if(tier10 === 3){
-      // 魔法棒
       px(ox - 3, oy + 7, 1, 7, '#78350f');
       px(ox - 4, oy + 5, 3, 3, '#facc15');
     } else if(tier10 === 10){
-      // 100% 高举金色奖杯
       px(ox - 4, oy + 4, 3, 3, '#ffd60a');
       px(ox - 3, oy + 7, 1, 2, '#eab308');
       px(ox - 4, oy + 9, 3, 1, '#ca8a04');
     }
 
-    // 猫头
     px(ox, oy + 1, 9, 6, fur);
     px(ox + 1, oy + 1, 7, 5, furLight);
+    px(ox, oy - 1, 2, 2, fur); px(ox + 1, oy, 1, 1, earPink);
+    px(ox + 7, oy - 1, 2, 2, fur); px(ox + 7, oy, 1, 1, earPink);
 
-    // 猫耳朵
-    px(ox, oy - 1, 2, 2, fur);
-    px(ox + 1, oy, 1, 1, earPink);
-    px(ox + 7, oy - 1, 2, 2, fur);
-    px(ox + 7, oy, 1, 1, earPink);
-
-    // 眼睛
     if(tier10 === 0){
-      // 瞌睡闭眼
       px(ox + 1, oy + 4, 2, 1, '#64748b');
       px(ox + 6, oy + 4, 2, 1, '#64748b');
     } else if(tier10 === 2){
-      // 20-29%: 酷炫大墨镜
-      px(ox, oy + 3, 4, 2, '#09090b');
-      px(ox + 5, oy + 3, 4, 2, '#09090b');
+      px(ox, oy + 3, 4, 2, '#09090b'); px(ox + 5, oy + 3, 4, 2, '#09090b');
       px(ox + 4, oy + 3, 1, 1, '#09090b');
-      px(ox + 1, oy + 3, 1, 1, '#ffffff');
-      px(ox + 6, oy + 3, 1, 1, '#ffffff');
+      px(ox + 1, oy + 3, 1, 1, '#ffffff'); px(ox + 6, oy + 3, 1, 1, '#ffffff');
     } else {
       const blinking = (ts % 3600) < 140 && tier10 !== 10;
       if(blinking){
-        px(ox + 1, oy + 4, 2, 1, furDark);
-        px(ox + 6, oy + 4, 2, 1, furDark);
+        px(ox + 1, oy + 4, 2, 1, furDark); px(ox + 6, oy + 4, 2, 1, furDark);
       } else {
-        px(ox + 1, oy + 3, 2, 2, eyeGlow);
-        px(ox + 2, oy + 3, 1, 2, '#111116');
-        px(ox + 6, oy + 3, 2, 2, eyeGlow);
-        px(ox + 6, oy + 3, 1, 2, '#111116');
+        px(ox + 1, oy + 3, 2, 2, eyeGlow); px(ox + 2, oy + 3, 1, 2, '#111116');
+        px(ox + 6, oy + 3, 2, 2, eyeGlow); px(ox + 6, oy + 3, 1, 2, '#111116');
       }
     }
 
-    // 80-89%: 超级英雄眼罩
-    if(tier10 === 8){
-      px(ox, oy + 3, 9, 1, '#ef4444');
-    }
-
-    // 粉色鼻头
+    if(tier10 === 8) px(ox, oy + 3, 9, 1, '#ef4444');
     px(ox + 4, oy + 5, 1, 1, nosePink);
 
-    // 头饰（每个 10% 阶段极具辨识度！）
     if(tier10 === 1){
-      // 10-19%: 大草帽
-      px(ox - 2, oy, 13, 1, '#fde047');
-      px(ox + 1, oy - 2, 7, 2, '#facc15');
-      px(ox + 1, oy - 1, 7, 1, '#ef4444');
+      px(ox - 2, oy, 13, 1, '#fde047'); px(ox + 1, oy - 2, 7, 2, '#facc15'); px(ox + 1, oy - 1, 7, 1, '#ef4444');
     } else if(tier10 === 3){
-      // 30-39%: 尖顶紫巫师帽
-      px(ox - 1, oy, 11, 1, '#7e22ce');
-      px(ox + 1, oy - 2, 7, 2, '#9333ea');
-      px(ox + 2, oy - 4, 5, 2, '#9333ea');
-      px(ox + 4, oy - 5, 2, 1, '#a855f7');
+      px(ox - 1, oy, 11, 1, '#7e22ce'); px(ox + 1, oy - 2, 7, 2, '#9333ea');
+      px(ox + 2, oy - 4, 5, 2, '#9333ea'); px(ox + 4, oy - 5, 2, 1, '#a855f7');
       px(ox + 1, oy - 1, 7, 1, '#facc15');
     } else if(tier10 === 4){
-      // 40-49%: 白色高厨师帽
-      px(ox + 1, oy - 1, 7, 2, '#ffffff');
-      px(ox, oy - 4, 9, 3, '#f8fafc');
-      px(ox + 1, oy - 5, 7, 1, '#e2e8f0');
+      px(ox + 1, oy - 1, 7, 2, '#ffffff'); px(ox, oy - 4, 9, 3, '#f8fafc'); px(ox + 1, oy - 5, 7, 1, '#e2e8f0');
     } else if(tier10 === 5){
-      // 50-59%: 潮流大耳机
-      px(ox + 1, oy - 1, 7, 1, '#14b8a6');
-      px(ox - 1, oy + 2, 2, 4, '#2dd4bf');
-      px(ox + 8, oy + 2, 2, 4, '#f472b6');
+      px(ox + 1, oy - 1, 7, 1, '#14b8a6'); px(ox - 1, oy + 2, 2, 4, '#2dd4bf'); px(ox + 8, oy + 2, 2, 4, '#f472b6');
     } else if(tier10 === 6){
-      // 60-69%: 宇航员透明玻璃头盔
       px(ox - 1, oy - 1, 11, 1, 'rgba(186, 230, 253, 0.85)');
       px(ox - 1, oy, 1, 7, 'rgba(186, 230, 253, 0.85)');
       px(ox + 9, oy, 1, 7, 'rgba(186, 230, 253, 0.85)');
-      px(ox, oy + 7, 9, 1, '#cbd5e1');
-      px(ox + 1, oy, 2, 1, '#ffffff'); // 玻璃反光
+      px(ox, oy + 7, 9, 1, '#cbd5e1'); px(ox + 1, oy, 2, 1, '#ffffff');
     } else if(tier10 === 7){
-      // 70-79%: 忍者护额
-      px(ox, oy + 1, 9, 1, '#e11d48');
-      px(ox + 3, oy + 1, 3, 1, '#cbd5e1');
+      px(ox, oy + 1, 9, 1, '#e11d48'); px(ox + 3, oy + 1, 3, 1, '#cbd5e1');
     } else if(tier10 === 9){
-      // 90-99%: 天使发光金环
       const haloY = oy - 3 + (Math.sin(t * 4) > 0 ? -1 : 0);
-      px(ox + 2, haloY, 5, 1, '#fde047');
-      px(ox + 1, haloY + 1, 1, 1, '#facc15');
-      px(ox + 7, haloY + 1, 1, 1, '#facc15');
+      px(ox + 2, haloY, 5, 1, '#fde047'); px(ox + 1, haloY + 1, 1, 1, '#facc15'); px(ox + 7, haloY + 1, 1, 1, '#facc15');
     } else if(tier10 === 10){
-      // 100%: 大金皇冠
-      px(ox + 1, oy - 2, 7, 2, '#ffd60a');
-      px(ox + 1, oy - 4, 1, 2, '#ff9f0a');
-      px(ox + 4, oy - 4, 1, 2, '#ff9f0a');
-      px(ox + 7, oy - 4, 1, 2, '#ff9f0a');
-      px(ox + 4, oy - 2, 1, 1, '#ef4444'); // 红宝石
+      px(ox + 1, oy - 2, 7, 2, '#ffd60a'); px(ox + 1, oy - 4, 1, 2, '#ff9f0a');
+      px(ox + 4, oy - 4, 1, 2, '#ff9f0a'); px(ox + 7, oy - 4, 1, 2, '#ff9f0a');
+      px(ox + 4, oy - 2, 1, 1, '#ef4444');
     }
 
     pixelAnimRaf = requestAnimationFrame(renderFrame);
@@ -2090,6 +3144,20 @@ function drawBars(cv, labels, values, color){
       y: padT + ph - (v / yMax) * ph
     }));
 
+    // 趋势线下方柔和渐变填充
+    ctx.save();
+    ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.lineTo(pts[pts.length - 1].x, padT + ph);
+    ctx.lineTo(pts[0].x, padT + ph);
+    ctx.closePath();
+    const areaGrad = ctx.createLinearGradient(0, padT, 0, padT + ph);
+    areaGrad.addColorStop(0, hexA(color, 0.14));
+    areaGrad.addColorStop(1, hexA(color, 0.0));
+    ctx.fillStyle = areaGrad;
+    ctx.fill();
+    ctx.restore();
+
     ctx.beginPath();
     pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
     ctx.strokeStyle = trendColor;
@@ -2122,28 +3190,21 @@ function startOfWeek(d){
 }
 function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
 
-function buildSeries(id, gran){
-  const f = findMetric(id);
-  if(!f) return { labels:['—'], values:[0], empty:true };
-  const def = f.m;
-  const recs = getRecords(id);
-  if(!recs.length) return { labels:['暂无数据'], values:[0], empty:true };
-
-  const now = new Date();
+function makeBuckets(gran, earliestTs, endDateRef){
+  const now = endDateRef ? new Date(endDateRef) : new Date();
   const buckets = [];
-
   if(gran === 'day'){
     for(let i = 14; i >= 0; i--){
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
       buckets.push({ start:d, end: addDays(d, 1), label: `${d.getMonth()+1}/${d.getDate()}` });
     }
   } else if(gran === 'week'){
-    for(let i = 11; i >= 0; i--){
+    for(let i = 4; i >= 0; i--){
       const d = startOfWeek(now); d.setDate(d.getDate() - 7 * i);
       buckets.push({ start:d, end: addDays(d, 7), label: `${d.getMonth()+1}/${d.getDate()}` });
     }
   } else if(gran === 'month'){
-    for(let i = 11; i >= 0; i--){
+    for(let i = 5; i >= 0; i--){
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       buckets.push({ start:d, end: new Date(d.getFullYear(), d.getMonth()+1, 1), label: `${d.getMonth()+1}月` });
     }
@@ -2153,26 +3214,32 @@ function buildSeries(id, gran){
       buckets.push({ start:d, end: new Date(d.getFullYear()+1, 0, 1), label: `${d.getFullYear()}` });
     }
   } else {
-    const y0 = new Date(recs[0].t).getFullYear();
+    const y0 = earliestTs ? new Date(earliestTs).getFullYear() : now.getFullYear();
     const y1 = now.getFullYear();
     for(let y = y0; y <= y1; y++){
       buckets.push({ start:new Date(y,0,1), end:new Date(y+1,0,1), label: `${y}` });
     }
   }
+  return buckets;
+}
 
+function buildSeriesFromRecords(recs, agg, gran, endDateRef){
+  if(!recs || !recs.length) return { labels:['暂无数据'], values:[0], empty:true };
+  const sorted = recs.slice().sort((a,b) => new Date(a.t) - new Date(b.t));
+  const buckets = makeBuckets(gran, sorted[0].t, endDateRef);
   const t0 = buckets[0].start.getTime();
-  const before = recs.filter(r => new Date(r.t).getTime() < t0);
+  const before = sorted.filter(r => new Date(r.t).getTime() < t0);
   let carry = before.length ? Number(before[before.length-1].v) : null;
 
   const labels = [], values = [];
   buckets.forEach(b => {
     const s = b.start.getTime(), e = b.end.getTime();
-    const inB = recs.filter(r => {
+    const inB = sorted.filter(r => {
       const t = new Date(r.t).getTime();
       return t >= s && t < e;
     });
     let v;
-    if(def.agg === 'sum'){
+    if(agg === 'sum'){
       v = inB.reduce((acc, r) => acc + Number(r.v || 0), 0);
     } else {
       if(inB.length){ v = Number(inB[inB.length - 1].v); carry = v; }
@@ -2185,25 +3252,39 @@ function buildSeries(id, gran){
   return { labels, values, empty:false };
 }
 
-let currentView      = 'overview';
-let chartMetricId    = 'weight';
-let chartGran        = 'month';
-let recCtx           = null;
-let manageCtx        = null;
-let resizeTimer      = null;
-let currentRecordsId = null;
+function buildSeries(id, gran){
+  const f = findMetric(id);
+  if(!f) return { labels:['—'], values:[0], empty:true };
+  return buildSeriesFromRecords(getRecords(id), f.m.agg, gran, null);
+}
 
-const VIEW_THEME = {
+let currentView        = 'overview';
+let chartMetricId      = 'weight';
+let chartGran          = 'day';
+let reviewGran         = 'day';
+let reviewStartDate    = '';
+let reviewEndDate      = '';
+let reviewSearchQuery  = '';
+let reviewStatusFilter = 'all';
+let selectedReviewId   = null;
+let recCtx             = null;
+let cgCtx              = null;
+let manageCtx          = null;
+let resizeTimer        = null;
+let currentRecordsId   = null;
+let selectedAmColor    = MODULE_COLORS[0];
+
+const STATIC_THEMES = {
   overview:'#007aff',
-  body:'#007aff',
-  asset:'#ff9f0a',
-  career:'#34c759',
+  review:'#af52de',
+  journal:'#ff2d55',
   data:'#636366'
 };
 
 function setTheme(color){
   document.documentElement.style.setProperty('--theme', color);
 }
+
 let lockedScrollY = null;
 function lockBodyScroll(){
   if(lockedScrollY !== null) return;
@@ -2216,10 +3297,13 @@ function lockBodyScroll(){
 }
 function unlockBodyScroll(){
   if(lockedScrollY === null) return;
-  // 只有所有弹窗都关闭时才解锁
   if(!document.getElementById('modal').hidden ||
      !document.getElementById('recordsModal').hidden ||
-     !document.getElementById('manageModal').hidden){
+     !document.getElementById('manageModal').hidden ||
+     !document.getElementById('completeGoalModal').hidden ||
+     !document.getElementById('addModuleModal').hidden ||
+     !document.getElementById('calEventModal').hidden ||
+     !document.getElementById('dayEventsModal').hidden){
     return;
   }
   const y = lockedScrollY;
@@ -2235,11 +3319,12 @@ function unlockBodyScroll(){
 }
 
 function rerender(){
-  const mainEl = document.querySelector('main');
+  const mainEl = document.getElementById('mainWrap');
   const prevH = mainEl ? mainEl.offsetHeight : 0;
   if(mainEl && prevH > 0) mainEl.style.minHeight = prevH + 'px';
 
   const prevY = lockedScrollY !== null ? lockedScrollY : (window.scrollY || window.pageYOffset || 0);
+  renderTabs();
   renderView(currentView);
 
   if(lockedScrollY === null){
@@ -2254,6 +3339,31 @@ function rerender(){
       if(mainEl) mainEl.style.minHeight = '';
     });
   }
+}
+
+/* =========================================================
+   顶栏分段导航（仅核心视图）+ 右侧独立工具按钮
+   ========================================================= */
+function renderTabs(){
+  const tabsEl = document.getElementById('tabs');
+  if(!tabsEl) return;
+
+  const modTabs = db.modules.map(mod => `
+    <button data-view="${esc(mod.id)}" data-sort-id="${esc(mod.id)}" class="mod-tab ${currentView === mod.id ? 'active' : ''}" style="--tc:${mod.color}">
+      <span class="tab-drag-dot" title="拖拽排序">⋮⋮</span>${esc(mod.icon)} ${esc(mod.name)}
+    </button>
+  `).join('');
+
+  tabsEl.innerHTML = `
+    <button data-view="overview" class="${currentView === 'overview' ? 'active' : ''}" style="--tc:${STATIC_THEMES.overview}">📊 总览</button>
+    ${modTabs}
+    <button data-view="review" class="${currentView === 'review' ? 'active' : ''}" style="--tc:${STATIC_THEMES.review}">🏆 Review</button>
+  `;
+
+  const jBtn = document.getElementById('openJournalBtn');
+  if(jBtn) jBtn.classList.toggle('active', currentView === 'journal');
+  const dataBtn = document.getElementById('openDataBtn');
+  if(dataBtn) dataBtn.classList.toggle('active', currentView === 'data');
 }
 
 function updateBadgeHTML(){
@@ -2276,53 +3386,44 @@ function pctInfo(id){
   return { pct, over, barW };
 }
 
-/* =========================================================
-   全体进度计算：按所有已设定目标的指标（目标 > 0）全体计算，
-   未记录的指标按 0% 计入，单项最高计入 100%
-   ========================================================= */
 function overallMomentum(){
   const all = allMetrics();
-  const targeted = all.filter(x => getTarget(x.m.id) > 0);
   const totalRecs = all.reduce((s, x) => s + ((x.m.records || []).length), 0);
 
-  if(!targeted.length){
-    return { avgPct: null, completedCount: 0, targetedCount: 0, totalMetrics: all.length, totalRecs };
+  const modResults = db.modules.map(m => moduleProgress(m)).filter(r => r !== null);
+  if(!modResults.length){
+    return { avgPct: null, activeMods: 0, totalMods: db.modules.length, completedCount: 0, targetedCount: 0, totalMetrics: all.length, totalRecs };
   }
 
-  let sum = 0;
-  let completedCount = 0;
-  targeted.forEach(x => {
-    const p = getProgress(x.m.id);
-    if(p !== null){
-      if(p >= 1) completedCount++;
-      sum += Math.max(0, Math.min(1, p));
-    }
-  });
+  const avgPct = modResults.reduce((s, r) => s + r.pct, 0) / modResults.length;
+  const completedCount = modResults.reduce((s, r) => s + r.completedCount, 0);
+  const targetedCount = modResults.reduce((s, r) => s + r.targetedCount, 0);
 
-  const avgPct = (sum / targeted.length) * 100;
   return {
     avgPct,
+    activeMods: modResults.length,
+    totalMods: db.modules.length,
     completedCount,
-    targetedCount: targeted.length,
+    targetedCount,
     totalMetrics: all.length,
     totalRecs
   };
 }
 
 function momentumCopy(mom){
-  const { avgPct, completedCount, targetedCount, totalRecs } = mom;
+  const { avgPct, activeMods, completedCount, targetedCount, totalRecs } = mom;
   if(targetedCount === 0){
     return {
       kicker: 'SET YOUR GOALS',
       title: '请先为指标设定年度目标',
-      desc: `当前共有 ${mom.totalMetrics} 个指标，设定目标后即可按全体进度驱动角色成长。`
+      desc: `当前共有 ${mom.totalMetrics} 个指标，设定目标后各模块将按等权重计入总进度。`
     };
   }
   if(totalRecs === 0){
     return {
       kicker: 'READY TO START · 0%',
       title: '迈出第一步，记录当下',
-      desc: `全站共 ${targetedCount} 项有效目标，添加第一条记录即可点亮全体进度。`
+      desc: `${activeMods} 个有效模块等权重统计（共 ${targetedCount} 项目标），添加记录即可点亮进度。`
     };
   }
   const pctRound = Math.round(avgPct);
@@ -2330,36 +3431,28 @@ function momentumCopy(mom){
   if(avgPct >= 100){
     return {
       kicker: `GOAL ACHIEVED · ${pctRound}%`,
-      title: '全体目标达成，登顶王者',
-      desc: `${targetedCount} 项目标已全部达标（${completedCount}/${targetedCount}），累计 ${totalRecs} 条记录。`
+      title: '全体目标达成，登顶猫王',
+      desc: `${activeMods} 个模块全部达标（${completedCount}/${targetedCount} 项），累计 ${totalRecs} 条记录。`
     };
   }
   if(avgPct >= 60){
     return {
       kicker: `STAGE ${stageStep}% · STRONG`,
       title: '势头正佳，向巅峰冲刺',
-      desc: `全体目标进度 ${pctRound}%（已达标 ${completedCount}/${targetedCount} 项），每 10% 解锁新装备。`
+      desc: `${activeMods} 个模块等权平均 ${pctRound}%（已达标 ${completedCount}/${targetedCount} 项），每 10% 解锁新装扮。`
     };
   }
   return {
     kicker: `STAGE ${stageStep}% · BUILDING`,
     title: '积跬步以至千里',
-    desc: `全体目标进度 ${pctRound}%（已达标 ${completedCount}/${targetedCount} 项），每完成 5% 进阶一档。`
+    desc: `${activeMods} 个模块等权平均 ${pctRound}%（已达标 ${completedCount}/${targetedCount} 项），每完成 5% 进阶一档。`
   };
 }
 
 function moduleProgressCard(mod){
   const items = mod.metrics;
-  const targeted = items.filter(m => getTarget(m.id) > 0);
-  let avgPct = null;
-  if(targeted.length){
-    let sum = 0;
-    targeted.forEach(m => {
-      const p = getProgress(m.id);
-      if(p !== null) sum += Math.max(0, Math.min(1, p));
-    });
-    avgPct = (sum / targeted.length) * 100;
-  }
+  const mp = moduleProgress(mod);
+  const avgPct = mp ? mp.pct : null;
 
   const rowsHTML = items.length ? items.map(m => {
     const info = pctInfo(m.id);
@@ -2372,11 +3465,12 @@ function moduleProgressCard(mod){
       <div class="bar-wrap"><div class="bar" style="width:${info.barW}%;background:${color}"></div></div>
       <span class="mp-pct" style="color:${color}">${pctText}</span>
     </div>`;
-  }).join('') : `<div class="empty">暂无指标，点击「管理指标」添加</div>`;
+  }).join('') : `<div class="empty">暂无进行中指标，点击前往添加</div>`;
 
-  return `<div class="mp-card" style="--mc:${mod.color}" data-jump="${esc(mod.id)}" role="button" tabindex="0" title="前往 ${esc(mod.name)} 页面">
+  return `<div class="mp-card" style="--mc:${mod.color}" data-sort-id="${esc(mod.id)}" data-jump="${esc(mod.id)}" role="button" tabindex="0" title="前往 ${esc(mod.name)} 页面">
     <div class="mp-head">
-      <span class="mp-icon">${mod.icon}</span>
+      <span class="drag-handle" title="拖拽排序模块" onclick="event.stopPropagation()">⋮⋮</span>
+      <span class="mp-icon">${esc(mod.icon)}</span>
       <span class="mp-name">${esc(mod.name)}</span>
       <span class="mp-jump">前往 ›</span>
       <div class="mp-avg-ring">${svgRingHTML(avgPct, mod.color, 44, 4.5, 11)}</div>
@@ -2413,6 +3507,769 @@ function ensureChartMetric(){
   }
 }
 
+
+/* =========================================================
+   手帐（临近事项 + 今日待办 + Apple 风格日历 & .ics 联动）
+   ========================================================= */
+const CN_HOLIDAYS = {
+  '01-01':'元旦', '02-14':'情人节', '03-08':'妇女节', '04-04':'清明', '04-05':'清明',
+  '05-01':'劳动节', '05-04':'青年节', '06-01':'儿童节', '10-01':'国庆节', '10-02':'国庆', '10-03':'国庆', '12-25':'圣诞',
+  // 2025-2027 主要农历传统节日公历对照
+  '2025-01-28':'除夕', '2025-01-29':'春节', '2025-02-12':'元宵', '2025-05-31':'端午', '2025-10-06':'中秋',
+  '2026-02-16':'除夕', '2026-02-17':'春节', '2026-03-03':'元宵', '2026-06-19':'端午', '2026-09-25':'中秋',
+  '2027-02-05':'除夕', '2027-02-06':'春节', '2027-02-20':'元宵', '2027-06-09':'端午', '2027-09-15':'中秋'
+};
+
+function todayDateStr(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function dateStrOf(d){
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function holidayLabel(ds){
+  if(CN_HOLIDAYS[ds]) return CN_HOLIDAYS[ds];
+  const md = ds.slice(5);
+  return CN_HOLIDAYS[md] || '';
+}
+function daysDiffFromToday(ds){
+  const t0 = new Date(todayDateStr() + 'T00:00:00').getTime();
+  const t1 = new Date(ds + 'T00:00:00').getTime();
+  return Math.round((t1 - t0) / 86400000);
+}
+function countdownBadge(ds){
+  const diff = daysDiffFromToday(ds);
+  if(diff === 0) return { text: '今天', cls: 'today' };
+  if(diff === 1) return { text: '明天', cls: 'soon' };
+  if(diff <= 3)  return { text: `还有 ${diff} 天`, cls: 'soon' };
+  return { text: `还有 ${diff} 天`, cls: '' };
+}
+
+function getSortedTodos(){
+  const list = (db.journal && db.journal.todos) ? db.journal.todos.slice() : [];
+  // 未完成在前，已完成自动降到最底
+  return list.sort((a, b) => Number(!!a.done) - Number(!!b.done));
+}
+function getUpcomingEvents(){
+  const list = (db.journal && db.journal.events) ? db.journal.events : [];
+  return list.filter(ev => {
+    if((ev.kind || 'schedule') !== 'schedule' || !ev.date) return false;
+    const diff = daysDiffFromToday(ev.date);
+    return diff >= 0 && diff <= 15;
+  }).slice().sort((a,b) => a.date.localeCompare(b.date));
+}
+function getCycleLogsSummary(){
+  // 按名称汇总「周期 / 生活记录」，取最近一次发生的日期并计算距今天数
+  const list = (db.journal && db.journal.events) ? db.journal.events : [];
+  const logs = list.filter(ev => ev.kind === 'log' && ev.date);
+  const byTitle = new Map();
+  logs.forEach(ev => {
+    const key = ev.title.trim();
+    const prev = byTitle.get(key);
+    if(!prev || ev.date > prev.date){
+      byTitle.set(key, ev);
+    }
+  });
+  return [...byTitle.values()].sort((a,b) => b.date.localeCompare(a.date));
+}
+
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth(); // 0-11
+let calSelectedDate = todayDateStr();
+let lastCalTapDate = null;
+let lastCalTapTime = 0;
+let selectedCeColor = MODULE_COLORS[0];
+let editingCalEventId = null;
+let selectedCeKind = 'schedule';
+let todoFloatExpanded = true;
+let journalSearchQuery = '';
+
+function addTodoItem(text){
+  const t = (text || '').trim();
+  if(!t) return;
+  db.journal.todos.unshift({ id: 'td_' + uid(), text: t, done: false, createdAt: new Date().toISOString() });
+  saveDB();
+  renderFloatTodoWidget();
+  if(currentView === 'journal') renderJournalView();
+}
+function toggleTodoItem(id){
+  const td = (db.journal.todos || []).find(x => x.id === id);
+  if(!td) return;
+  td.done = !td.done;
+  saveDB();
+  renderFloatTodoWidget();
+  if(currentView === 'journal') renderJournalView();
+}
+function deleteTodoItem(id){
+  db.journal.todos = (db.journal.todos || []).filter(x => x.id !== id);
+  saveDB();
+  renderFloatTodoWidget();
+  if(currentView === 'journal') renderJournalView();
+}
+
+function setCeKind(k){
+  selectedCeKind = k;
+  const seg = document.getElementById('ceKindSeg');
+  if(seg){
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.kind === k));
+  }
+}
+
+function openCalEventModal(dateStr, eventId = null, defaultKind = 'schedule'){
+  const ev = eventId ? (db.journal.events || []).find(x => x.id === eventId) : null;
+  editingCalEventId = ev ? ev.id : null;
+
+  document.getElementById('ceModalTitle').textContent = ev ? '✏️ 编辑日历事项' : '📅 添加日历事项';
+  document.getElementById('ceTitle').value = ev ? ev.title : '';
+  document.getElementById('ceDate').value = ev ? ev.date : (dateStr || calSelectedDate || todayDateStr());
+  document.getElementById('ceTime').value = ev ? (ev.time || '') : '';
+  document.getElementById('ceNote').value = ev ? (ev.note || '') : '';
+  setCeKind(ev ? (ev.kind || 'schedule') : defaultKind);
+
+  const delBtn = document.getElementById('ceDelete');
+  if(delBtn) delBtn.hidden = !ev;
+
+  selectedCeColor = ev ? (ev.color || MODULE_COLORS[0]) : MODULE_COLORS[0];
+  const swEl = document.getElementById('ceColors');
+  swEl.innerHTML = MODULE_COLORS.map(c =>
+    `<button type="button" class="swatch ${c === selectedCeColor ? 'active' : ''}" data-color="${c}" style="background:${c}"></button>`
+  ).join('');
+  swEl.querySelectorAll('.swatch').forEach(b => {
+    b.addEventListener('click', () => {
+      selectedCeColor = b.dataset.color;
+      swEl.querySelectorAll('.swatch').forEach(x => x.classList.toggle('active', x === b));
+    });
+  });
+  lockBodyScroll();
+  document.getElementById('calEventModal').hidden = false;
+  setTimeout(() => document.getElementById('ceTitle').focus(), 80);
+}
+function closeCalEventModal(){
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  document.getElementById('calEventModal').hidden = true;
+  editingCalEventId = null;
+  unlockBodyScroll();
+}
+function saveCalEvent(){
+  const title = document.getElementById('ceTitle').value.trim();
+  const date  = document.getElementById('ceDate').value;
+  const time  = document.getElementById('ceTime').value;
+  const note  = document.getElementById('ceNote').value.trim();
+  if(!title){ showToast('请输入事项名称'); return; }
+  if(!date){ showToast('请选择日期'); return; }
+
+  if(editingCalEventId){
+    const ev = (db.journal.events || []).find(x => x.id === editingCalEventId);
+    if(ev){
+      ev.title = title;
+      ev.date = date;
+      ev.time = time;
+      ev.color = selectedCeColor;
+      ev.kind = selectedCeKind;
+      ev.note = note;
+    }
+    showToast('已更新事项 ✅');
+  } else {
+    db.journal.events.push({
+      id: 'ev_' + uid(),
+      title,
+      date,
+      time,
+      color: selectedCeColor,
+      kind: selectedCeKind,
+      note
+    });
+    showToast('已添加到日历 📅');
+  }
+  calSelectedDate = date;
+  saveDB();
+  closeCalEventModal();
+  renderFloatTodoWidget();
+  if(currentView === 'journal') renderJournalView();
+  if(!document.getElementById('dayEventsModal').hidden) openDayEventsModal(date);
+}
+
+let activeDayModalDate = null;
+function openDayEventsModal(ds){
+  activeDayModalDate = ds;
+  const hol = holidayLabel(ds);
+  document.getElementById('deTitle').innerHTML = `${ds}${hol ? ` · <span style="color:#ff3b30">${esc(hol)}</span>` : ''}`;
+  const evs = (db.journal.events || []).filter(ev => ev.date === ds);
+  const todos = ds === todayDateStr() ? getSortedTodos() : [];
+  const listEl = document.getElementById('deList');
+
+  const evHTML = evs.map(ev => `
+    <div class="up-item" style="--uc:${ev.color||'#007aff'};margin-bottom:8px;cursor:pointer" data-edit-ev="${esc(ev.id)}">
+      <div>
+        <div class="up-title">${ev.kind === 'log' ? '🔄 ' : ''}${esc(ev.title)}</div>
+        <div class="up-date">${ev.kind === 'log' ? '周期/生活记录' : '日程'}${ev.time ? ' · ' + ev.time : ''}${ev.note ? ' · ' + esc(ev.note) : ''}</div>
+      </div>
+      <span class="muted small">点击编辑 ›</span>
+    </div>
+  `).join('');
+
+  const tdHTML = todos.map(td => `
+    <div class="cal-todo-pill ${td.done?'done':''}" style="padding:7px 10px;margin-bottom:6px;font-size:12.5px">
+      ${td.done ? '☑' : '☐'} ${esc(td.text)}
+    </div>
+  `).join('');
+
+  listEl.innerHTML = (evHTML || tdHTML) ? (evHTML + tdHTML) : '<div class="empty">当日暂无事项</div>';
+  listEl.querySelectorAll('[data-edit-ev]').forEach(row => {
+    row.addEventListener('click', () => openCalEventModal(ds, row.dataset.editEv));
+  });
+
+  lockBodyScroll();
+  document.getElementById('dayEventsModal').hidden = false;
+}
+function closeDayEventsModal(){
+  document.getElementById('dayEventsModal').hidden = true;
+  activeDayModalDate = null;
+  unlockBodyScroll();
+}
+
+function exportICS(eventsList, filename){
+  const list = eventsList || [];
+  if(!list.length){ showToast('暂无可导出的日历事项'); return; }
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//ASCEND//Personal Calendar//CN',
+    'CALSCALE:GREGORIAN'
+  ];
+  list.forEach(ev => {
+    const dStr = ev.date.replace(/-/g, '');
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:' + ev.id + '@ascend.local');
+    if(ev.time){
+      const tStr = ev.time.replace(':', '') + '00';
+      lines.push(`DTSTART:${dStr}T${tStr}`);
+    } else {
+      lines.push(`DTSTART;VALUE=DATE:${dStr}`);
+    }
+    lines.push('SUMMARY:' + (ev.title || '').replace(/\n/g, ' '));
+    if(ev.note) lines.push('DESCRIPTION:' + ev.note.replace(/\n/g, ' '));
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename || 'ASCEND_Calendar.ics';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  showToast('已生成 .ics 日历文件，在 iPhone 打开即可导入 Apple 日历 📲');
+}
+
+function importICSFile(e){
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const txt = String(reader.result || '');
+    const blocks = txt.split('BEGIN:VEVENT').slice(1);
+    let added = 0;
+    blocks.forEach(b => {
+      const endIdx = b.indexOf('END:VEVENT');
+      const body = endIdx >= 0 ? b.slice(0, endIdx) : b;
+      const sumM = body.match(/SUMMARY[^:]*:(.+)/);
+      const dtM  = body.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
+      const descM = body.match(/DESCRIPTION[^:]*:(.+)/);
+      if(sumM && dtM){
+        const title = sumM[1].trim();
+        const date  = `${dtM[1]}-${dtM[2]}-${dtM[3]}`;
+        const time  = (dtM[4] && dtM[5]) ? `${dtM[4]}:${dtM[5]}` : '';
+        const note  = descM ? descM[1].trim() : '';
+        const exists = db.journal.events.some(x => x.title === title && x.date === date);
+        if(!exists){
+          db.journal.events.push({ id: 'ev_' + uid(), title, date, time, color: '#007aff', note });
+          added++;
+        }
+      }
+    });
+    saveDB();
+    if(currentView === 'journal') renderJournalView();
+    showToast(added ? `已从 Apple 日历导入 ${added} 条事项 ✅` : '未发现可导入的新事项');
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function renderTodoHTML(todos, upcoming){
+  const listHTML = todos.length ? todos.map(td => `
+    <div class="todo-item ${td.done ? 'done' : ''}">
+      <div class="todo-chk" data-todo-toggle="${esc(td.id)}">${td.done ? '✓' : ''}</div>
+      <div class="todo-text">${esc(td.text)}</div>
+      <button type="button" class="todo-del" data-todo-del="${esc(td.id)}" title="删除">✕</button>
+    </div>
+  `).join('') : '<div class="empty" style="padding:12px 4px">暂无今日待办</div>';
+
+  const upRefHTML = upcoming.length ? `
+    <div class="todo-upcoming-box">
+      <div class="todo-upcoming-label">📅 来自日历 · 临近事项（仅作提醒，不计入待办）</div>
+      ${upcoming.slice(0, 4).map(ev => {
+        const cb = countdownBadge(ev.date);
+        return `<div class="todo-ref-item" style="border-left:3px solid ${ev.color||'#007aff'}">
+          <span>${esc(ev.title)} <span class="muted">(${ev.date.slice(5)})</span></span>
+          <span class="up-cd ${cb.cls}">${cb.text}</span>
+        </div>`;
+      }).join('')}
+    </div>` : '';
+
+  return listHTML + upRefHTML;
+}
+
+function bindTodoEvents(container, inputEl, addBtnEl){
+  if(addBtnEl && inputEl){
+    addBtnEl.addEventListener('click', () => { addTodoItem(inputEl.value); inputEl.value = ''; });
+    inputEl.addEventListener('keydown', e => {
+      if(e.key === 'Enter'){ e.preventDefault(); addTodoItem(inputEl.value); inputEl.value = ''; }
+    });
+  }
+  container.querySelectorAll('[data-todo-toggle]').forEach(el => {
+    el.addEventListener('click', () => toggleTodoItem(el.dataset.todoToggle));
+  });
+  container.querySelectorAll('[data-todo-del]').forEach(el => {
+    el.addEventListener('click', () => deleteTodoItem(el.dataset.todoDel));
+  });
+}
+
+function renderFloatTodoWidget(){
+  const box = document.getElementById('todoFloatWidget');
+  if(!box) return;
+  // 仅在 Ascend 主首页（总览）显示浮窗
+  if(currentView !== 'overview'){
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  box.classList.toggle('collapsed', !todoFloatExpanded);
+
+  const todos = getSortedTodos();
+  const doneCnt = todos.filter(t => t.done).length;
+  const upcoming = getUpcomingEvents();
+
+  document.getElementById('tfTitle').textContent = `✅ 今日待办 (${doneCnt}/${todos.length})`;
+  document.getElementById('tfArrow').textContent = todoFloatExpanded ? '收起 ▼' : '展开 ▲';
+
+  const body = document.getElementById('tfBody');
+  body.innerHTML = `
+    <div class="todo-add-row">
+      <input type="text" id="floatTodoInp" placeholder="添加今日待办..." />
+      <button type="button" class="btn sm" id="floatTodoAddBtn">＋ 添加</button>
+    </div>
+    <div class="todo-list">${renderTodoHTML(todos, upcoming)}</div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:flex-end">
+      <button type="button" class="btn xs ghost" id="floatGoJournalBtn">📓 进入手帐 ›</button>
+    </div>
+  `;
+  bindTodoEvents(body, body.querySelector('#floatTodoInp'), body.querySelector('#floatTodoAddBtn'));
+  body.querySelector('#floatGoJournalBtn').addEventListener('click', () => switchToView('journal'));
+}
+
+
+function renderJournalSearchResults(){
+  const box = document.getElementById('journalSearchResults');
+  if(!box) return;
+  const q = (journalSearchQuery || '').trim().toLowerCase();
+  if(!q){ box.hidden = true; box.innerHTML = ''; return; }
+
+  const results = [];
+  (db.journal.events || []).forEach(ev => {
+    if((ev.title || '').toLowerCase().includes(q) || (ev.note || '').toLowerCase().includes(q)){
+      const diff = daysDiffFromToday(ev.date);
+      let status = '';
+      if(ev.kind === 'log'){
+        const ago = -diff;
+        status = ago === 0 ? '🔄 周期记录 · 今天' : (ago > 0 ? `🔄 周期记录 · ${ago}天前` : `🔄 周期记录 · ${-ago}天后`);
+      } else if(diff === 0){
+        status = '⏳ 日程 · 今天';
+      } else if(diff > 0 && diff <= 15){
+        status = `⏳ 临近日程 · ${diff}天后`;
+      } else if(diff > 15){
+        status = `📅 远期日程 · ${diff}天后`;
+      } else {
+        status = `📅 已过日程 · ${-diff}天前`;
+      }
+      results.push({
+        title: ev.title,
+        time: ev.date + (ev.time ? ' ' + ev.time : ''),
+        status,
+        color: ev.color || '#007aff',
+        sortDate: ev.date
+      });
+    }
+  });
+
+  (db.journal.todos || []).forEach(td => {
+    if((td.text || '').toLowerCase().includes(q)){
+      results.push({
+        title: td.text,
+        time: td.createdAt ? fmtTimeShort(td.createdAt) : todayDateStr(),
+        status: td.done ? '✅ 待办 · 已完成' : '⬜ 待办 · 未完成',
+        color: td.done ? '#86868b' : '#ff2d55',
+        sortDate: td.createdAt || todayDateStr()
+      });
+    }
+  });
+
+  results.sort((a,b) => String(b.sortDate).localeCompare(String(a.sortDate)));
+  box.hidden = false;
+  if(!results.length){
+    box.innerHTML = '<div class="jsr-head"><span>共找到 0 条结果</span></div><div class="empty" style="padding:10px">未找到相关事项</div>';
+    return;
+  }
+  const needScroll = results.length > 3;
+  box.innerHTML = `
+    <div class="jsr-head">
+      <span>共找到 ${results.length} 条结果</span>
+      ${needScroll ? '<span>显示最近 3 条 · 上下滑动查看更多</span>' : ''}
+    </div>
+    <div class="jsr-scroll ${needScroll ? 'scrollable' : ''}">
+      ${results.map(r => `
+        <div class="jsr-row">
+          <div style="min-width:0">
+            <div style="font-weight:600;color:var(--text)">${esc(r.title)}</div>
+            <div style="font-size:11.5px;color:var(--muted)">${esc(r.time)}</div>
+          </div>
+          <span style="font-size:11.5px;font-weight:700;color:${r.color};white-space:nowrap">${esc(r.status)}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderJournalView(){
+  const el = document.getElementById('view-journal');
+  const today = todayDateStr();
+  const upcoming = getUpcomingEvents();
+  const todos = getSortedTodos();
+  const doneCnt = todos.filter(t => t.done).length;
+  const todoPct = todos.length ? (doneCnt / todos.length) * 100 : null;
+
+  const monthPrefix = `${calYear}-${String(calMonth+1).padStart(2,'0')}`;
+  const monthEvents = (db.journal.events || []).filter(e => (e.date || '').startsWith(monthPrefix));
+
+  // 构建以周一为第一天的月历网格 (6行 x 7列 = 42天)
+  const firstDay = new Date(calYear, calMonth, 1);
+  const offsetMon = (firstDay.getDay() + 6) % 7; // 周一=0 .. 周日=6
+  const startCell = new Date(calYear, calMonth, 1 - offsetMon);
+
+  const cellsHTML = [];
+  for(let i = 0; i < 42; i++){
+    const d = new Date(startCell.getFullYear(), startCell.getMonth(), startCell.getDate() + i);
+    const ds = dateStrOf(d);
+    const inMonth = d.getMonth() === calMonth;
+    const isToday = ds === today;
+    const isSel = ds === calSelectedDate;
+    const hol = holidayLabel(ds);
+    const dayEvs = (db.journal.events || []).filter(ev => ev.date === ds);
+    const dayTodos = isToday ? todos : [];
+
+    const allCellItems = [
+      ...dayEvs.map(ev => ({ type:'ev', ev })),
+      ...dayTodos.map(td => ({ type:'td', td }))
+    ];
+    const maxVisible = allCellItems.length > 3 ? 2 : 3;
+    const shown = allCellItems.slice(0, maxVisible).map(item => {
+      if(item.type === 'ev'){
+        const ev = item.ev;
+        const isLog = ev.kind === 'log';
+        return `<div class="cal-ev-pill ${isLog ? 'log-kind' : ''}" style="${isLog ? `--evc:${ev.color||'#af52de'}` : `background:${ev.color||'#007aff'}`}" data-ev-id="${esc(ev.id)}" title="点击编辑 / 拖拽改期：${esc(ev.title)}">
+          <span style="overflow:hidden;text-overflow:ellipsis">${isLog ? '🔄 ' : ''}${esc(ev.title)}</span>
+        </div>`;
+      }
+      const td = item.td;
+      return `<div class="cal-todo-pill ${td.done?'done':''}">${td.done?'☑':'☐'} ${esc(td.text)}</div>`;
+    }).join('');
+    const overflowCount = allCellItems.length - maxVisible;
+    const pills = shown + (overflowCount > 0 ? `<div class="cal-more-pill" data-more-date="${ds}">+${overflowCount} 项更多</div>` : '');
+
+    cellsHTML.push(`
+      <div class="cal-cell ${inMonth ? '' : 'other'} ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" data-cal-date="${ds}">
+        <div class="cal-cell-top">
+          <span class="cal-num">${d.getDate()}</span>
+          ${hol ? `<span class="cal-hol">${esc(hol)}</span>` : ''}
+        </div>
+        ${pills}
+      </div>
+    `);
+  }
+
+  el.innerHTML = `
+    <div class="view-head">
+      <div>
+        <div class="view-kicker">JOURNAL</div>
+        <h2 style="color:#ff2d55">📓 行动手帐</h2>
+      </div>
+      <div class="update-badge"><span class="dot"></span>${today}${holidayLabel(today) ? ' · ' + holidayLabel(today) : ''}</div>
+    </div>
+
+    <!-- 紧凑单行总览 -->
+    <div class="journal-mini-stats">
+      <div class="jms-item" title="近15天内的日历日程"><span>⏳ 近15天</span><span class="jms-val" style="color:#007aff">${upcoming.length}</span></div>
+      <div class="jms-item"><span>✅ 待办</span><span class="jms-val" style="color:#ff2d55">${doneCnt}/${todos.length}</span></div>
+      <div class="jms-item"><span>📅 本月</span><span class="jms-val" style="color:#248a3d">${monthEvents.length}</span></div>
+    </div>
+
+    <!-- 低调的事项搜索框（搜出时间与状态） -->
+    <div class="journal-search-wrap">
+      <input type="text" class="journal-search-inp" id="journalSearchInp" value="${esc(journalSearchQuery)}" placeholder="🔍 搜索手帐事项（显示时间与状态）..." />
+      <div class="journal-search-results" id="journalSearchResults" hidden></div>
+    </div>
+
+    <!-- 临近事项 & 今日待办 -->
+    <div class="journal-grid">
+      <div class="panel" style="margin-bottom:0">
+        <div class="panel-head">
+          <h3>⏳ 临近事项</h3>
+          <button type="button" class="btn sm" id="jAddEventQuick">＋ 添加</button>
+        </div>
+        <div class="upcoming-list">
+          ${upcoming.length ? upcoming.map(ev => {
+            const cb = countdownBadge(ev.date);
+            return `<div class="up-item" style="--uc:${ev.color||'#007aff'}">
+              <div>
+                <div class="up-title">${esc(ev.title)}</div>
+                <div class="up-date">${ev.date}${ev.time ? ' ' + ev.time : ''}${ev.note ? ' · ' + esc(ev.note) : ''}</div>
+              </div>
+              <span class="up-cd ${cb.cls}">${cb.text}</span>
+            </div>`;
+          }).join('') : '<div class="empty">暂无未来的日历事项，可在右侧或下方日历中添加</div>'}
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:0" id="journalTodoPanel">
+        <div class="panel-head">
+          <h3>✅ 今日待办</h3>
+          <span class="muted small">${doneCnt}/${todos.length} 已完成</span>
+        </div>
+        <div class="todo-add-row">
+          <input type="text" id="jTodoInp" placeholder="添加今日待办，按回车确认..." />
+          <button type="button" class="btn sm" id="jTodoAddBtn">＋ 添加</button>
+        </div>
+        <div class="todo-list">${renderTodoHTML(todos, upcoming)}</div>
+      </div>
+    </div>
+
+    <!-- 周期 / 生活记录（无需勾选，自动计算距上次天数） -->
+    <div class="panel" style="margin-bottom:22px">
+      <div class="panel-head">
+        <h3>🔄 周期与生活备忘（无需勾选 · 距上次天数）</h3>
+        <button type="button" class="btn sm" id="jAddCycleBtn">＋ 添加</button>
+      </div>
+      <div class="cycle-list">
+        ${(() => {
+          const logs = getCycleLogsSummary();
+          if(!logs.length) return '<div class="empty" style="grid-column:1/-1;padding:10px">暂无周期备忘（如例假、洗猫砂盆、换滤芯等），点击「＋ 添加」或在日历中记为“周期/生活记录”</div>';
+          return logs.map(ev => {
+            const diff = -daysDiffFromToday(ev.date);
+            const agoText = diff === 0 ? '就在今天' : (diff > 0 ? `已过 ${diff} 天` : `${-diff} 天后`);
+            return `<div class="cycle-card" style="--cc:${ev.color||'#af52de'}">
+              <div style="min-width:0">
+                <div class="cycle-name">${esc(ev.title)}</div>
+                <div class="cycle-meta">最近记录：${ev.date}${ev.note ? ' · ' + esc(ev.note) : ''}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex:none">
+                <span class="cycle-days">${agoText}</span>
+                <button type="button" class="btn xs ghost" data-log-today="${esc(ev.title)}" data-log-color="${esc(ev.color||'#af52de')}" title="今天又发生了一次">记今天</button>
+              </div>
+            </div>`;
+          }).join('');
+        })()}
+      </div>
+    </div>
+
+    <!-- 日历 -->
+    <div class="section-title-row" style="margin-top:24px">
+      <h3>📅 日历（周一为首 · 节假日 · Apple 日历联动）</h3>
+      <div class="section-actions">
+        <label class="btn ghost sm" for="icsImportInp" style="cursor:pointer">📥 导入 .ics</label>
+        <input type="file" id="icsImportInp" accept=".ics,text/calendar" hidden />
+        <button type="button" class="btn ghost sm" id="icsExportAllBtn">📲 导出到 Apple 日历</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="cal-nav">
+        <div style="display:flex;align-items:center;gap:8px">
+          <button type="button" class="btn ghost sm" id="calPrevBtn">‹ 上月</button>
+          <span class="cal-month-title">${calYear}年 ${calMonth+1}月</span>
+          <button type="button" class="btn ghost sm" id="calNextBtn">下月 ›</button>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn ghost sm" id="calTodayBtn">回到今天</button>
+          <button type="button" class="btn sm" id="calNewEvBtn">＋ 添加</button>
+        </div>
+      </div>
+
+      <div class="cal-wrap">
+        <div>
+          <div class="cal-weekdays">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div class="cal-days">${cellsHTML.join('')}</div>
+        </div>
+
+
+      </div>
+    </div>
+  `;
+
+  // 绑定事件
+  const jSearchInp = el.querySelector('#journalSearchInp');
+  if(jSearchInp){
+    jSearchInp.addEventListener('input', e => {
+      journalSearchQuery = e.target.value;
+      renderJournalSearchResults();
+    });
+    renderJournalSearchResults();
+  }
+  const todoPanel = el.querySelector('#journalTodoPanel');
+  bindTodoEvents(todoPanel, el.querySelector('#jTodoInp'), el.querySelector('#jTodoAddBtn'));
+
+  el.querySelector('#jAddEventQuick').addEventListener('click', () => openCalEventModal(today));
+  el.querySelector('#calNewEvBtn').addEventListener('click', () => openCalEventModal(calSelectedDate));
+
+  el.querySelector('#calPrevBtn').addEventListener('click', () => {
+    calMonth--; if(calMonth < 0){ calMonth = 11; calYear--; }
+    renderJournalView();
+  });
+  el.querySelector('#calNextBtn').addEventListener('click', () => {
+    calMonth++; if(calMonth > 11){ calMonth = 0; calYear++; }
+    renderJournalView();
+  });
+  el.querySelector('#calTodayBtn').addEventListener('click', () => {
+    const now = new Date();
+    calYear = now.getFullYear(); calMonth = now.getMonth();
+    calSelectedDate = todayDateStr();
+    renderJournalView();
+  });
+
+  el.querySelector('#jAddCycleBtn').addEventListener('click', () => openCalEventModal(today, null, 'log'));
+  el.querySelectorAll('button[data-log-today]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      db.journal.events.push({
+        id: 'ev_' + uid(),
+        title: btn.dataset.logToday,
+        date: todayDateStr(),
+        time: '',
+        color: btn.dataset.logColor || '#af52de',
+        kind: 'log',
+        note: ''
+      });
+      saveDB();
+      renderJournalView();
+      showToast(`已记录「${btn.dataset.logToday}」于今天 🔄`);
+    });
+  });
+
+  el.querySelectorAll('.cal-more-pill[data-more-date]').forEach(mp => {
+    mp.addEventListener('click', e => {
+      e.stopPropagation();
+      openDayEventsModal(mp.dataset.moreDate);
+    });
+  });
+
+  // 日历事项支持点击编辑/删除 + 拖拽换日期（兼容桌面与手机触屏）
+  el.querySelectorAll('.cal-ev-pill[data-ev-id]').forEach(pill => {
+    pill.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      const evId = pill.dataset.evId;
+      const startX = e.clientX, startY = e.clientY;
+      let moved = false;
+      let overCell = null;
+
+      try { pill.setPointerCapture(e.pointerId); } catch(err){}
+
+      const onMove = (ev) => {
+        if(Math.hypot(ev.clientX - startX, ev.clientY - startY) > 7) moved = true;
+        if(!moved) return;
+        const under = document.elementFromPoint(ev.clientX, ev.clientY);
+        const cell = under ? under.closest('.cal-cell[data-cal-date]') : null;
+        if(overCell && overCell !== cell) overCell.classList.remove('drag-over');
+        if(cell){
+          cell.classList.add('drag-over');
+          overCell = cell;
+        } else {
+          overCell = null;
+        }
+      };
+
+      const onUp = (ev) => {
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        document.removeEventListener('pointercancel', onUp);
+        if(overCell) overCell.classList.remove('drag-over');
+
+        if(moved && overCell){
+          const targetDate = overCell.dataset.calDate;
+          const obj = (db.journal.events || []).find(x => x.id === evId);
+          if(obj && targetDate && obj.date !== targetDate){
+            obj.date = targetDate;
+            calSelectedDate = targetDate;
+            saveDB();
+            renderFloatTodoWidget();
+            renderJournalView();
+            showToast(`已移动「${obj.title}」至 ${targetDate} 📅`);
+          }
+        } else if(!moved){
+          openCalEventModal(null, evId);
+        }
+      };
+
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onUp);
+      document.addEventListener('pointercancel', onUp);
+    });
+  });
+
+  el.querySelectorAll('.cal-cell[data-cal-date]').forEach(cell => {
+    cell.addEventListener('click', () => {
+      const ds = cell.dataset.calDate;
+      const now = Date.now();
+      if(ds === lastCalTapDate && (now - lastCalTapTime) < 380){
+        lastCalTapDate = null;
+        lastCalTapTime = 0;
+        calSelectedDate = ds;
+        openDayEventsModal(ds);
+        return;
+      }
+      lastCalTapDate = ds;
+      lastCalTapTime = now;
+      calSelectedDate = ds;
+      el.querySelectorAll('.cal-cell').forEach(c => c.classList.toggle('selected', c === cell));
+    });
+  });
+
+  el.querySelectorAll('[data-del-ev]').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if(!(await showConfirm('确定删除这条日历事项吗？'))) return;
+      const eid = btn.dataset.delEv;
+      db.journal.events = (db.journal.events || []).filter(x => x.id !== eid);
+      saveDB();
+      renderFloatTodoWidget();
+      renderJournalView();
+    });
+  });
+
+  el.querySelectorAll('button[data-ics-one]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ev = (db.journal.events || []).find(x => x.id === btn.dataset.icsOne);
+      if(ev) exportICS([ev], `${ev.title}.ics`);
+    });
+  });
+
+  el.querySelector('#icsExportAllBtn').addEventListener('click', () => exportICS(db.journal.events, 'ASCEND_Calendar.ics'));
+  el.querySelector('#icsImportInp').addEventListener('change', importICSFile);
+}
+
 function renderOverview(){
   ensureChartMetric();
   const el = document.getElementById('view-overview');
@@ -2423,29 +4280,61 @@ function renderOverview(){
   const copy = momentumCopy(mom);
 
   const careerMod = findModule('career');
-  const careerTargeted = careerMod ? careerMod.metrics.filter(m => getTarget(m.id) > 0) : [];
-  let careerAvgPct = null;
-  if(careerTargeted.length){
-    let cSum = 0;
-    careerTargeted.forEach(m => {
-      const p = getProgress(m.id);
-      if(p !== null) cSum += Math.max(0, Math.min(1, p));
-    });
-    careerAvgPct = (cSum / careerTargeted.length) * 100;
-  }
+  const careerMp = careerMod ? moduleProgress(careerMod) : null;
+  const careerAvgPct = careerMp ? careerMp.pct : null;
+
+  const isListMode = db.ui && db.ui.mpLayout === 'list';
+
+  const modulesBlockHTML = `
+    <div class="overview-block" data-sort-id="modules">
+      <div class="section-title-row">
+        <h3><span class="drag-handle ov-drag" title="拖拽调整板块上下顺序">⋮⋮</span> 各模块目标进度</h3>
+        <div class="section-actions">
+          <button class="btn ghost sm" id="toggleMpLayoutBtn">${isListMode ? '⊞ 网格视图' : '☰ 列表视图'}</button>
+        </div>
+      </div>
+      <div class="mp-grid ${isListMode ? 'list-mode' : ''}" id="mpGrid" style="margin-bottom:0">
+        ${db.modules.map(moduleProgressCard).join('')}
+      </div>
+    </div>`;
+
+  const chartBlockHTML = `
+    <div class="overview-block" data-sort-id="chart">
+      <div class="section-title-row">
+        <h3><span class="drag-handle ov-drag" title="拖拽调整板块上下顺序">⋮⋮</span> 时间维度趋势</h3>
+        <div class="section-actions">
+          <select id="chartMetric">${metricOptionsHTML()}</select>
+          <div class="seg" id="granSeg">
+            <button data-gran="day">天</button>
+            <button data-gran="week">周</button>
+            <button data-gran="month">月</button>
+            <button data-gran="year">年</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <canvas id="mainChart"></canvas>
+        <div class="chart-note" id="chartNote"></div>
+      </div>
+    </div>`;
+
+  const blocksMap = { modules: modulesBlockHTML, chart: chartBlockHTML };
+  const order = (db.ui && Array.isArray(db.ui.overviewOrder)) ? db.ui.overviewOrder : ['modules', 'chart'];
+  const orderedBlocks = order.map(k => blocksMap[k] || '').join('');
 
   el.innerHTML = `
     <div class="view-head">
       <div>
+        <div class="view-kicker">OVERVIEW · GROWTH DASHBOARD</div>
         <h2>ASCEND 总览</h2>
-        <p class="sub">目标可随时调整；每条记录的时间都能手动修改或删除。</p>
+        <p class="sub">各模块等权重统计总进度；模块与统计板块均可拖拽调整顺序。</p>
       </div>
       ${updateBadgeHTML()}
     </div>
 
     <div class="hero-bento">
       <div class="momentum-card">
-        <div class="pixel-stage" id="pixelStage" title="点击按 5% 依次预览各阶段动画（每 10% 更换装备）">
+        <div class="pixel-stage" id="pixelStage" title="点击按 5% 依次预览各阶段动画（每 10% 切换装扮）">
           <canvas id="pixelHero" width="96" height="96"></canvas>
           <span class="pixel-stage-tag" id="pixelStageTag">0% · 瞌睡小猫</span>
         </div>
@@ -2454,6 +4343,11 @@ function renderOverview(){
           <div class="momentum-kicker">↗ ${copy.kicker}</div>
           <h3 class="momentum-title">${copy.title}</h3>
           <p class="momentum-desc">${copy.desc}</p>
+          <div class="momentum-pills">
+            <span class="m-pill">${mom.activeMods}/${mom.totalMods} 活跃模块</span>
+            <span class="m-pill">${mom.completedCount}/${mom.targetedCount} 已达标</span>
+            <span class="m-pill">${mom.totalRecs} 条记录</span>
+          </div>
         </div>
       </div>
 
@@ -2487,30 +4381,7 @@ function renderOverview(){
       </div>
     </div>
 
-    <div class="section-title-row">
-      <h3>各模块目标进度</h3>
-    </div>
-    <div class="mp-grid">
-      ${db.modules.map(moduleProgressCard).join('')}
-    </div>
-
-    <div class="panel">
-      <div class="panel-head">
-        <h3>时间维度趋势</h3>
-        <div class="controls" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-          <select id="chartMetric">${metricOptionsHTML()}</select>
-          <div class="seg" id="granSeg">
-            <button data-gran="day">天</button>
-            <button data-gran="week">周</button>
-            <button data-gran="month">月</button>
-            <button data-gran="year">年</button>
-            <button data-gran="all">全部</button>
-          </div>
-        </div>
-      </div>
-      <canvas id="mainChart"></canvas>
-      <div class="chart-note" id="chartNote"></div>
-    </div>
+    <div id="overviewBlocks">${orderedBlocks}</div>
   `;
 
   const sel = el.querySelector('#chartMetric');
@@ -2527,8 +4398,30 @@ function renderOverview(){
     });
   });
 
+  const toggleLayoutBtn = el.querySelector('#toggleMpLayoutBtn');
+  if(toggleLayoutBtn){
+    toggleLayoutBtn.addEventListener('click', () => {
+      db.ui.mpLayout = db.ui.mpLayout === 'list' ? 'grid' : 'list';
+      saveDB();
+      rerender();
+    });
+  }
+
+  enablePointerSort(el.querySelector('#mpGrid'), '.mp-card', '.drag-handle', (newIds) => {
+    const map = new Map(db.modules.map(m => [m.id, m]));
+    db.modules = newIds.map(id => map.get(id)).filter(Boolean);
+    saveDB();
+    renderTabs();
+  });
+
+  enablePointerSort(el.querySelector('#overviewBlocks'), '.overview-block', '.ov-drag', (newOrder) => {
+    db.ui.overviewOrder = newOrder;
+    saveDB();
+  });
+
   drawMainChart();
   startPixelHero(mom.avgPct);
+  renderFloatTodoWidget();
   const psEl = el.querySelector('#pixelStage');
   if(psEl){
     psEl.addEventListener('click', () => {
@@ -2579,10 +4472,16 @@ function metricCardHTML(mod, m){
   const count  = Array.isArray(m.records) ? m.records.length : 0;
 
   return `
-  <div class="card metric" data-id="${m.id}">
+  <div class="card metric" data-id="${m.id}" data-sort-id="${m.id}">
     <div class="mc-head">
-      <div class="mc-name">${esc(m.icon||'📌')} ${esc(m.name)} ${dirTagHTML(m)}</div>
-      ${svgRingHTML(info.pct, mod.color, 48, 5, 11.5)}
+      <div class="mc-name">
+        <span class="drag-handle" title="拖拽排序指标">⋮⋮</span>
+        <span>${esc(m.icon||'📌')} ${esc(m.name)}</span>
+        ${dirTagHTML(m)}
+      </div>
+      <div class="mc-head-right">
+        ${svgRingHTML(info.pct, mod.color, 46, 4.5, 11)}
+      </div>
     </div>
     <div class="mc-stats-pair">
       <div class="mc-stat">
@@ -2603,13 +4502,27 @@ function metricCardHTML(mod, m){
       <div class="mc-btns">
         <button class="btn sm" data-act="add" data-id="${m.id}">＋ 记录</button>
         <button class="btn sm ghost" data-act="records" data-id="${m.id}">📋 记录${count ? ' · ' + count : ''}</button>
+        <button class="btn sm success-soft" data-act="complete" data-id="${m.id}" title="目标完成或到期结束，归档至 Review">🏁 完成/结束</button>
       </div>
     </div>
   </div>`;
 }
 
+function ensureModuleSection(modId){
+  let el = document.getElementById('view-' + modId);
+  if(!el){
+    el = document.createElement('section');
+    el.id = 'view-' + modId;
+    el.className = 'view';
+    const mainEl = document.getElementById('mainWrap');
+    const revEl = document.getElementById('view-review');
+    mainEl.insertBefore(el, revEl);
+  }
+  return el;
+}
+
 function renderModuleView(mod){
-  const el = document.getElementById('view-' + mod.id);
+  const el = ensureModuleSection(mod.id);
 
   let bodyHTML = '';
   if(mod.metrics.some(m => m.group)){
@@ -2620,20 +4533,24 @@ function renderModuleView(mod){
       if(!grp){ grp = { name:g, items:[] }; groups.push(grp); }
       grp.items.push(m);
     });
-    bodyHTML = groups.map(g => `
-      <div class="subgroup">
-        <div class="subgroup-title">${esc(g.name)}</div>
-        <div class="cards">${g.items.map(m => metricCardHTML(mod, m)).join('')}</div>
-      </div>`).join('');
+    bodyHTML = `<div id="subgroupsWrap">` + groups.map(g => `
+      <div class="subgroup" style="--mc:${mod.color}" data-sort-id="${esc(g.name)}">
+        <div class="subgroup-title">
+          <span class="drag-handle subgroup-drag" title="拖拽调整分组顺序">⋮⋮</span>
+          <span>${esc(g.name)}</span>
+          <span class="subgroup-count">${g.items.length} 项</span>
+        </div>
+        <div class="cards" data-group="${esc(g.name)}">${g.items.map(m => metricCardHTML(mod, m)).join('')}</div>
+      </div>`).join('') + `</div>`;
   } else {
-    bodyHTML = `<div class="cards">${mod.metrics.map(m => metricCardHTML(mod, m)).join('')}</div>`;
+    bodyHTML = `<div class="cards">${mod.metrics.length ? mod.metrics.map(m => metricCardHTML(mod, m)).join('') : '<div class="panel empty">暂无进行中的指标，点击右上角「⚙️ 管理指标」添加新目标</div>'}</div>`;
   }
 
   const desc = mod.id === 'career'
-    ? '内容输出 / 语言学习 / 内容摄入 —— 按「本次新增数量」记录，自动累计。'
+    ? '内容输出 / 语言学习 / 内容摄入 —— 按「本次新增数量」记录；卡片可拖拽排序。'
     : mod.id === 'asset'
-      ? '记录各资产当前市值，总资产自动汇总。'
-      : '记录围度与体重的变化趋势。体重 / 腰围 / 臀围越低越好，胸围 / 臂围越高越好。';
+      ? '记录各资产当前市值，总资产自动汇总；卡片可拖拽排序。'
+      : '拖拽卡片左上角 ⋮⋮ 可自由排序；点击「✓ 完成目标」将归档并移至 Review。';
 
   let extra = '';
   if(mod.id === 'asset'){
@@ -2651,7 +4568,8 @@ function renderModuleView(mod){
   el.innerHTML = `
     <div class="view-head">
       <div>
-        <h2 style="color:${mod.color}">${mod.icon} ${esc(mod.name)}</h2>
+        <div class="view-kicker">MODULE · ${mod.metrics.length} METRICS</div>
+        <h2 style="color:${mod.color}">${esc(mod.icon)} ${esc(mod.name)}</h2>
         <p class="sub">${desc}</p>
       </div>
       <button class="btn ghost" data-act="manage" data-id="${mod.id}">⚙️ 管理指标</button>
@@ -2659,6 +4577,582 @@ function renderModuleView(mod){
     ${extra}
     ${bodyHTML}
   `;
+
+  const sgWrap = el.querySelector('#subgroupsWrap');
+  if(sgWrap){
+    enablePointerSort(sgWrap, '.subgroup', '.subgroup-drag', (newGroupOrder) => {
+      const reordered = [];
+      newGroupOrder.forEach(gName => {
+        mod.metrics.forEach(m => {
+          if((m.group || '其他') === gName) reordered.push(m);
+        });
+      });
+      if(reordered.length === mod.metrics.length){
+        mod.metrics = reordered;
+        saveDB();
+      }
+    });
+  }
+
+  el.querySelectorAll('.cards').forEach(cardsEl => {
+    enablePointerSort(cardsEl, '.card.metric', '.drag-handle', () => {
+      const orderedIds = [...el.querySelectorAll('.card.metric')].map(c => c.dataset.sortId);
+      const map = new Map(mod.metrics.map(m => [m.id, m]));
+      mod.metrics = orderedIds.map(id => map.get(id)).filter(Boolean);
+      saveDB();
+    });
+  });
+}
+
+/* =========================================================
+   Review 模块：时间范围联动控制 + 具体指标数据统计 + 同名目标区分 + 搜索
+   ========================================================= */
+function annotateCompletedRounds(list){
+  // 按达成时间从早到晚为同名目标编号 (#1, #2...)
+  const sortedAsc = list.slice().sort((a,b) => new Date(a.completedAt) - new Date(b.completedAt));
+  const counts = {};
+  const roundMap = new Map();
+  sortedAsc.forEach(g => {
+    const key = g.metricName || g.metricId;
+    counts[key] = (counts[key] || 0) + 1;
+    roundMap.set(g.id, counts[key]);
+  });
+  return roundMap;
+}
+
+function calcGoalProgressPct(g){
+  if(g.progressPct != null && !isNaN(g.progressPct)) return g.progressPct;
+  const tgt = Number(g.target) || 0;
+  const ach = Number(g.achieved);
+  if(tgt <= 0 || isNaN(ach)) return g.status === 'ended' ? 0 : 100;
+  if((g.direction || 'higher') === 'lower'){
+    if(ach <= 0) return 100;
+    if(ach <= tgt) return Math.round((1 + (tgt - ach) / tgt) * 100);
+    return Math.round((tgt / ach) * 100);
+  }
+  return Math.round((ach / tgt) * 100);
+}
+
+function getFilteredCompletedGoals(ignoreStatus = false){
+  const all = (db.completedGoals || []).slice().sort((a,b) => new Date(b.completedAt) - new Date(a.completedAt));
+  const sMs = reviewStartDate ? new Date(reviewStartDate + 'T00:00:00').getTime() : null;
+  const eMs = reviewEndDate   ? new Date(reviewEndDate   + 'T23:59:59').getTime() : null;
+  const q   = (reviewSearchQuery || '').trim().toLowerCase();
+
+  return all.filter(g => {
+    const t = new Date(g.completedAt).getTime();
+    if(sMs !== null && !isNaN(t) && t < sMs) return false;
+    if(eMs !== null && !isNaN(t) && t > eMs) return false;
+    if(!ignoreStatus && reviewStatusFilter !== 'all'){
+      const st = g.status || 'completed';
+      if(st !== reviewStatusFilter) return false;
+    }
+    if(q){
+      const matchName = (g.metricName || '').toLowerCase().includes(q) ||
+                        (g.moduleName || '').toLowerCase().includes(q) ||
+                        (g.note || '').toLowerCase().includes(q);
+      if(!matchName) return false;
+    }
+    return true;
+  });
+}
+
+function filterRecordsByDateRange(recs){
+  const sMs = reviewStartDate ? new Date(reviewStartDate + 'T00:00:00').getTime() : null;
+  const eMs = reviewEndDate   ? new Date(reviewEndDate   + 'T23:59:59').getTime() : null;
+  return (recs || []).filter(r => {
+    const t = new Date(r.t).getTime();
+    if(sMs !== null && !isNaN(t) && t < sMs) return false;
+    if(eMs !== null && !isNaN(t) && t > eMs) return false;
+    return true;
+  });
+}
+
+function renderReviewView(){
+  const el = document.getElementById('view-review');
+  const allCompleted = db.completedGoals || [];
+  const roundMap = annotateCompletedRounds(allCompleted);
+  const filtered = getFilteredCompletedGoals();
+
+  if(!selectedReviewId || !filtered.some(g => g.id === selectedReviewId)){
+    selectedReviewId = filtered.length ? filtered[0].id : null;
+  }
+
+  const modCount = new Set(filtered.map(g => g.moduleId)).size;
+  const recTotal = filtered.reduce((s, g) => s + filterRecordsByDateRange(g.records).length, 0);
+
+  const goalOptions = filtered.map(g => {
+    const rd = roundMap.get(g.id) || 1;
+    const dateTag = fmtTimeShort(g.completedAt).split(' ')[0];
+    return `<option value="${esc(g.id)}" ${g.id === selectedReviewId ? 'selected' : ''}>
+      ${esc(g.metricIcon||'🏆')} ${esc(g.metricName)} #${rd}（${esc(g.moduleName)} · ${dateTag}）
+    </option>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="view-head">
+      <div>
+        <div class="view-kicker">REVIEW · ACHIEVEMENTS</div>
+        <h2 style="color:#af52de">🏆 成果 Review</h2>
+        <p class="sub">集中回顾已完成的目标，通过时间范围与搜索联动查看各项具体数据的变化曲线。</p>
+      </div>
+    </div>
+
+    <div class="review-filter-bar">
+      <div class="seg" id="reviewStatusSeg">
+        <button data-st="all">全部</button>
+        <button data-st="completed">🏆 已完成</button>
+        <button data-st="ended">⏱️ 到期未完成</button>
+      </div>
+      <label>开始 <input type="date" id="reviewStart" value="${esc(reviewStartDate)}" /></label>
+      <label>结束 <input type="date" id="reviewEnd" value="${esc(reviewEndDate)}" /></label>
+      <button class="btn ghost sm" id="reviewClearDate">重置</button>
+      <input type="text" id="reviewSearch" value="${esc(reviewSearchQuery)}" placeholder="🔍 搜索目标名字、模块或备注..." style="flex:1;min-width:180px" />
+    </div>
+
+    <div class="kpis" style="margin-bottom:20px" id="reviewKpis">
+      <div class="kpi" style="--kc:#34c759">
+        <div class="kpi-top">
+          <div class="kpi-label">目标达标率</div>
+          <div class="kpi-icon-dot">🎯</div>
+        </div>
+        <div class="kpi-value" style="color:#248a3d" id="rkHitRate">—</div>
+        <div class="kpi-sub" id="rkHitSub">暂无归档目标</div>
+      </div>
+      <div class="kpi" style="--kc:#af52de">
+        <div class="kpi-top">
+          <div class="kpi-label">平均完成度</div>
+          <div class="kpi-icon-dot">📈</div>
+        </div>
+        <div class="kpi-value" style="color:#af52de" id="rkAvgPct">—</div>
+        <div class="kpi-sub" id="rkMods">覆盖 ${modCount} 个模块</div>
+      </div>
+      <div class="kpi" style="--kc:#007aff">
+        <div class="kpi-top">
+          <div class="kpi-label">关联过程记录</div>
+          <div class="kpi-icon-dot">📊</div>
+        </div>
+        <div class="kpi-value" style="color:#007aff" id="rkRecs">${recTotal}</div>
+        <div class="kpi-sub">受上方时间与状态同步控制</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>已完成目标数据统计</h3>
+        <div class="controls" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="reviewGoalSelect">${goalOptions || '<option value="">暂无匹配目标</option>'}</select>
+          <button class="btn ghost sm" id="reviewViewRecsBtn">📋 查看记录</button>
+          <div class="seg" id="reviewGranSeg">
+            <button data-gran="day">天</button>
+            <button data-gran="week">周</button>
+            <button data-gran="month">月</button>
+            <button data-gran="year">年</button>
+          </div>
+        </div>
+      </div>
+      <div class="review-stats-strip" id="reviewGoalStats"></div>
+      <canvas id="reviewChart"></canvas>
+      <div class="chart-note" id="reviewChartNote"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>已完成目标清单（点击条目可切换上方统计图）</h3>
+      </div>
+      <div id="reviewList"></div>
+    </div>
+  `;
+
+  const stBtns = el.querySelectorAll('#reviewStatusSeg button');
+  stBtns.forEach(b => {
+    b.classList.toggle('active', b.dataset.st === reviewStatusFilter);
+    b.addEventListener('click', () => {
+      reviewStatusFilter = b.dataset.st;
+      stBtns.forEach(x => x.classList.toggle('active', x === b));
+      updateReviewDynamicParts();
+    });
+  });
+
+  el.querySelector('#reviewStart').addEventListener('change', e => {
+    reviewStartDate = e.target.value;
+    updateReviewDynamicParts();
+  });
+  el.querySelector('#reviewEnd').addEventListener('change', e => {
+    reviewEndDate = e.target.value;
+    updateReviewDynamicParts();
+  });
+  el.querySelector('#reviewClearDate').addEventListener('click', () => {
+    reviewStartDate = '';
+    reviewEndDate = '';
+    el.querySelector('#reviewStart').value = '';
+    el.querySelector('#reviewEnd').value = '';
+    updateReviewDynamicParts();
+  });
+  el.querySelector('#reviewSearch').addEventListener('input', e => {
+    reviewSearchQuery = e.target.value;
+    updateReviewDynamicParts();
+  });
+  el.querySelector('#reviewGoalSelect').addEventListener('change', e => {
+    selectedReviewId = e.target.value || null;
+    drawReviewGoalChart();
+    renderReviewListOnly();
+  });
+  el.querySelector('#reviewViewRecsBtn').addEventListener('click', () => {
+    if(selectedReviewId) openReviewRecords(selectedReviewId);
+    else showToast('请先选择一个已完成的目标');
+  });
+
+  const segBtns = el.querySelectorAll('#reviewGranSeg button');
+  segBtns.forEach(b => {
+    b.classList.toggle('active', b.dataset.gran === reviewGran);
+    b.addEventListener('click', () => {
+      reviewGran = b.dataset.gran;
+      segBtns.forEach(x => x.classList.toggle('active', x === b));
+      drawReviewGoalChart();
+    });
+  });
+
+  updateReviewDynamicParts();
+}
+
+function updateReviewDynamicParts(){
+  const filtered = getFilteredCompletedGoals();
+  const roundMap = annotateCompletedRounds(db.completedGoals || []);
+
+  if(!selectedReviewId || !filtered.some(g => g.id === selectedReviewId)){
+    selectedReviewId = filtered.length ? filtered[0].id : null;
+  }
+
+  // 更新 KPI：基于时间和搜索过滤下的全体归档计算达标率，基于当前列表计算平均完成度与记录数
+  const baseForRate = getFilteredCompletedGoals(true);
+  const doneCnt = baseForRate.filter(g => (g.status || 'completed') === 'completed').length;
+  const endCnt  = baseForRate.filter(g => g.status === 'ended').length;
+  const hitRate = baseForRate.length ? Math.round((doneCnt / baseForRate.length) * 100) + '%' : '—';
+
+  const avgPctVal = filtered.length
+    ? Math.round(filtered.reduce((acc, g) => acc + Math.min(100, calcGoalProgressPct(g)), 0) / filtered.length) + '%'
+    : '—';
+
+  const rkHitRate = document.getElementById('rkHitRate');
+  const rkHitSub  = document.getElementById('rkHitSub');
+  const rkAvgPct  = document.getElementById('rkAvgPct');
+  const rkMods    = document.getElementById('rkMods');
+  const rkRecs    = document.getElementById('rkRecs');
+
+  if(rkHitRate) rkHitRate.textContent = hitRate;
+  if(rkHitSub)  rkHitSub.textContent  = baseForRate.length ? `${doneCnt} 完成 · ${endCnt} 到期未完成` : '暂无归档目标';
+  if(rkAvgPct)  rkAvgPct.textContent  = avgPctVal;
+  if(rkMods)    rkMods.textContent    = `${filtered.length} 个目标 · 覆盖 ${new Set(filtered.map(g => g.moduleId)).size} 个模块`;
+  if(rkRecs)    rkRecs.textContent    = filtered.reduce((s, g) => s + filterRecordsByDateRange(g.records).length, 0);
+
+  // 更新下拉选项
+  const sel = document.getElementById('reviewGoalSelect');
+  if(sel){
+    sel.innerHTML = filtered.length ? filtered.map(g => {
+      const rd = roundMap.get(g.id) || 1;
+      const dateTag = fmtTimeShort(g.completedAt).split(' ')[0];
+      return `<option value="${esc(g.id)}" ${g.id === selectedReviewId ? 'selected' : ''}>
+        ${esc(g.metricIcon||'🏆')} ${esc(g.metricName)} #${rd}（${esc(g.moduleName)} · ${dateTag}）
+      </option>`;
+    }).join('') : '<option value="">暂无匹配目标</option>';
+  }
+
+  drawReviewGoalChart();
+  renderReviewListOnly();
+}
+
+function drawReviewGoalChart(){
+  const cv = document.getElementById('reviewChart');
+  const statsEl = document.getElementById('reviewGoalStats');
+  const note = document.getElementById('reviewChartNote');
+  if(!cv) return;
+
+  const goal = (db.completedGoals || []).find(g => g.id === selectedReviewId);
+  if(!goal){
+    if(statsEl) statsEl.innerHTML = '<div class="rs-item"><span class="rs-label">提示</span><span class="rs-val">暂无已完成目标数据</span></div>';
+    drawBars(cv, ['暂无数据'], [0], '#af52de');
+    if(note) note.innerHTML = '<span>去各个模块点击「✓ 完成目标」归档后，这里将展示该目标的历史具体数据趋势。</span>';
+    return;
+  }
+
+  const recs = filterRecordsByDateRange(goal.records).slice().sort((a,b) => new Date(a.t) - new Date(b.t));
+  const color = goal.moduleColor || '#af52de';
+
+  // 计算该目标的具体数据统计（起始值、达成值、目标值、极值、记录数）
+  const vals = recs.map(r => Number(r.v)).filter(v => !isNaN(v));
+  const startVal = vals.length ? vals[0] : null;
+  const maxVal = vals.length ? Math.max(...vals) : null;
+  const minVal = vals.length ? Math.min(...vals) : null;
+
+  if(statsEl){
+    statsEl.innerHTML = `
+      <div class="rs-item"><span class="rs-label">起始记录</span><span class="rs-val">${fmtVal(startVal, goal.unit, goal.scale)}</span></div>
+      <div class="rs-item"><span class="rs-label">最终达成</span><span class="rs-val" style="color:#248a3d">${fmtVal(goal.achieved, goal.unit, goal.scale)}</span></div>
+      <div class="rs-item"><span class="rs-label">设定目标</span><span class="rs-val">${fmtVal(goal.target, goal.unit, goal.scale)}</span></div>
+      <div class="rs-item"><span class="rs-label">最高 / 最低</span><span class="rs-val">${vals.length ? `${fmtAxis(maxVal)} / ${fmtAxis(minVal)}` : '—'}</span></div>
+      <div class="rs-item"><span class="rs-label">范围内记录</span><span class="rs-val">${recs.length} 条</span></div>
+    `;
+  }
+
+  const endRef = reviewEndDate ? new Date(reviewEndDate + 'T23:59:59') : new Date(goal.completedAt);
+  const { labels, values, empty } = buildSeriesFromRecords(recs, goal.agg || 'last', reviewGran, endRef);
+  const trendColor = drawBars(cv, labels, values, color);
+
+  if(note){
+    const aggText = goal.agg === 'sum' ? '柱 = 该时间段内新增数量之和' : '柱 = 该时间段内最后一次记录数值';
+    const total = goal.agg === 'sum'
+      ? values.reduce((a,b) => a+b, 0)
+      : (values.length ? values[values.length-1] : 0);
+    note.innerHTML = empty
+      ? '<span>该目标在当前时间范围内没有过程记录。</span>'
+      : `<span>${esc(goal.moduleName)} · ${esc(goal.metricName)} ｜ ${aggText} ｜ 区间合计/末值：<b>${fmtVal(total, goal.unit, goal.scale)}</b></span>
+         <span class="legend">
+           <span style="display:inline-block;width:14px;height:2.5px;background:${trendColor};border-radius:2px"></span>
+           <span>折线 = 趋势</span>
+         </span>`;
+  }
+}
+
+let reviewShowAll = false;
+let currentReviewRecordsGoalId = null;
+
+function openReviewRecords(cgId){
+  const goal = (db.completedGoals || []).find(g => g.id === cgId);
+  if(!goal) return;
+  currentRecordsId = null;
+  currentReviewRecordsGoalId = null;
+  currentReviewRecordsGoalId = cgId;
+  const roundMap = annotateCompletedRounds(db.completedGoals || []);
+  const rd = roundMap.get(goal.id) || 1;
+  const recs = filterRecordsByDateRange(goal.records);
+  document.getElementById('recordsTitle').textContent = `${goal.metricIcon||'🏆'} ${goal.metricName} #${rd}`;
+  document.getElementById('recordsSub').textContent = `${goal.moduleName} · 已归档目标 · 范围内共 ${recs.length} 条记录`;
+  document.getElementById('recordsSearch').value = '';
+  document.getElementById('recordsDateSearch').value = '';
+  lockBodyScroll();
+  document.getElementById('recordsModal').hidden = false;
+  renderRecordsPanel();
+}
+
+function renderReviewListOnly(){
+  const listEl = document.getElementById('reviewList');
+  if(!listEl) return;
+  const roundMap = annotateCompletedRounds(db.completedGoals || []);
+  const items = getFilteredCompletedGoals();
+
+  if(!items.length){
+    listEl.innerHTML = `<div class="empty">${(reviewSearchQuery || reviewStartDate || reviewEndDate) ? '没有符合筛选条件的已完成目标' : '暂无已完成的目标记录'}</div>`;
+    return;
+  }
+
+  const limit = 5;
+  const visible = reviewShowAll ? items : items.slice(0, limit);
+
+  const itemsHTML = visible.map(g => {
+    const color = g.moduleColor || '#af52de';
+    const rd = roundMap.get(g.id) || 1;
+    const recCount = filterRecordsByDateRange(g.records).length;
+    const isSel = g.id === selectedReviewId;
+    return `<div class="review-item ${isSel ? 'selected' : ''}" data-select-review="${esc(g.id)}">
+      <div class="review-left">
+        <div class="review-icon" style="background:${hexA(color, 0.12)}">${esc(g.metricIcon || '🏆')}</div>
+        <div class="review-meta">
+          <div class="review-title">
+            <span>${esc(g.metricName)}</span>
+            <span class="review-round-tag">#${rd}</span>
+            <span class="review-status-badge ${(g.status || 'completed') === 'ended' ? 'ended' : 'completed'}">${(g.status || 'completed') === 'ended' ? `⏱️ 到期未完成 · ${calcGoalProgressPct(g)}%` : `🏆 已完成 · ${calcGoalProgressPct(g)}%`}</span>
+            <span class="review-mod-badge" style="color:${color};background:${hexA(color, 0.12)}">${esc(g.moduleIcon||'')} ${esc(g.moduleName)}</span>
+          </div>
+          <div class="review-sub">${fmtTime(g.completedAt)} ${(g.status || 'completed') === 'ended' ? '结束' : '达成'} · ${recCount} 条过程记录${g.note ? ' · ' + esc(g.note) : ''}</div>
+        </div>
+      </div>
+      <div class="review-right">
+        <div class="review-vals">
+          <div class="review-achieved">达成 ${fmtVal(g.achieved, g.unit, g.scale)}</div>
+          <div class="review-target">目标 ${fmtVal(g.target, g.unit, g.scale)}</div>
+        </div>
+        <button class="btn xs ghost" data-recs-review="${esc(g.id)}" title="查看过程记录">📋 ${recCount}</button>
+        <button class="btn xs danger" data-del-review="${esc(g.id)}" title="删除此成果">删</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const toggleHTML = items.length > limit
+    ? `<div style="text-align:center;margin-top:12px"><button class="btn ghost sm" id="reviewToggleAllBtn">${reviewShowAll ? '收起清单 ▲' : `展开全部 (${items.length} 条) ▼`}</button></div>`
+    : '';
+
+  const needScroll = reviewShowAll && items.length > 8;
+  listEl.innerHTML = `<div class="review-items-scroll ${needScroll ? 'scrollable' : ''}">${itemsHTML}</div>${toggleHTML}`;
+
+  const tBtn = listEl.querySelector('#reviewToggleAllBtn');
+  if(tBtn){
+    tBtn.addEventListener('click', () => {
+      reviewShowAll = !reviewShowAll;
+      renderReviewListOnly();
+    });
+  }
+
+  listEl.querySelectorAll('.review-item[data-select-review]').forEach(row => {
+    row.addEventListener('click', e => {
+      if(e.target.closest('button')) return;
+      selectedReviewId = row.dataset.selectReview;
+      const sel = document.getElementById('reviewGoalSelect');
+      if(sel) sel.value = selectedReviewId;
+      drawReviewGoalChart();
+      renderReviewListOnly();
+    });
+  });
+
+  listEl.querySelectorAll('button[data-recs-review]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      openReviewRecords(btn.dataset.recsReview);
+    });
+  });
+
+  listEl.querySelectorAll('button[data-del-review]').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      if(!(await showConfirm('确定删除这条已完成目标的 Review 记录吗？'))) return;
+      const gid = btn.dataset.delReview;
+      db.completedGoals = (db.completedGoals || []).filter(x => x.id !== gid);
+      saveDB();
+      updateReviewDynamicParts();
+    });
+  });
+}
+
+/* =========================================================
+   目标完成弹窗：保存完整过程记录快照，并将该项从原模块移除
+   ========================================================= */
+let cgStatus = 'completed';
+function setCgStatus(st){
+  cgStatus = st;
+  const seg = document.getElementById('cgStatusSeg');
+  if(seg){
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.status === st));
+  }
+  const tl = document.getElementById('cgTimeLabel');
+  const vl = document.getElementById('cgValLabel');
+  if(tl) tl.textContent = st === 'ended' ? '结束时间' : '完成时间';
+  if(vl) vl.textContent = st === 'ended' ? '结束时数值' : '达成数值';
+}
+
+function openCompleteGoalModal(id){
+  const f = findMetric(id);
+  if(!f) return;
+  const cur = getCurrent(id);
+  const tgt = getTarget(id);
+  const p = getProgress(id);
+  cgCtx = { id };
+
+  // 若未达到 100%，默认预选“目标结束（未完成）”，也可一键切换
+  setCgStatus((p !== null && p >= 1) ? 'completed' : 'ended');
+
+  document.getElementById('cgTitle').textContent = `🏁 结项归档 · ${f.m.icon||''} ${f.m.name}`;
+  document.getElementById('cgSummary').textContent =
+    `所属模块：${f.mod.name} ｜ 当前设定目标：${fmtVal(tgt, f.m.unit, f.m.scale)} ｜ 当前现状：${fmtVal(cur, f.m.unit, f.m.scale)}。归档后将从原模块移出并计入 Review 统计。`;
+  document.getElementById('cgTime').value = toLocalInput(new Date());
+  document.getElementById('cgValue').value = cur !== null ? cur : 0;
+  document.getElementById('cgNote').value = '';
+
+  lockBodyScroll();
+  document.getElementById('completeGoalModal').hidden = false;
+  setTimeout(() => document.getElementById('cgNote').focus(), 80);
+}
+function closeCompleteGoalModal(){
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  document.getElementById('completeGoalModal').hidden = true;
+  cgCtx = null;
+  unlockBodyScroll();
+}
+function saveCompleteGoal(){
+  if(!cgCtx) return;
+  const f = findMetric(cgCtx.id);
+  if(!f) return;
+  const t = document.getElementById('cgTime').value;
+  const v = parseFloat(document.getElementById('cgValue').value);
+  const note = document.getElementById('cgNote').value.trim();
+
+  if(!t){ showToast('请填写完成时间'); return; }
+  if(isNaN(v)){ showToast('请填写有效的达成数值'); return; }
+
+  if(!Array.isArray(db.completedGoals)) db.completedGoals = [];
+  const snapshotRecords = Array.isArray(f.m.records) ? f.m.records.map(r => ({ ...r })) : [];
+
+  const cgId = 'cg_' + uid();
+  db.completedGoals.push({
+    id: cgId,
+    moduleId: f.mod.id,
+    moduleName: f.mod.name,
+    moduleIcon: f.mod.icon,
+    moduleColor: f.mod.color,
+    metricId: f.m.id,
+    metricName: f.m.name,
+    metricIcon: f.m.icon,
+    unit: f.m.unit,
+    scale: f.m.scale,
+    agg: f.m.agg || 'last',
+    direction: f.m.direction || 'higher',
+    status: cgStatus,
+    target: getTarget(f.m.id),
+    achieved: v,
+    progressPct: calcGoalProgressPct({ target: getTarget(f.m.id), achieved: v, direction: f.m.direction || 'higher', status: cgStatus }),
+    records: snapshotRecords,
+    note,
+    completedAt: t
+  });
+
+  // 从原模块移除此项，以后再加同名目标会生成全新独立的指标ID
+  f.mod.metrics = f.mod.metrics.filter(x => x.id !== f.m.id);
+  selectedReviewId = cgId;
+
+  saveDB();
+  closeCompleteGoalModal();
+  rerender();
+  showToast(`「${f.m.name}」已归档至 Review 🏆`);
+}
+
+/* =========================================================
+   新增模块弹窗逻辑
+   ========================================================= */
+function openAddModuleModal(){
+  document.getElementById('amName').value = '';
+  document.getElementById('amIcon').value = '✨';
+  selectedAmColor = MODULE_COLORS[0];
+  const swEl = document.getElementById('amColors');
+  swEl.innerHTML = MODULE_COLORS.map(c =>
+    `<button type="button" class="swatch ${c === selectedAmColor ? 'active' : ''}" data-color="${c}" style="background:${c}"></button>`
+  ).join('');
+  swEl.querySelectorAll('.swatch').forEach(b => {
+    b.addEventListener('click', () => {
+      selectedAmColor = b.dataset.color;
+      swEl.querySelectorAll('.swatch').forEach(x => x.classList.toggle('active', x === b));
+    });
+  });
+
+  lockBodyScroll();
+  document.getElementById('addModuleModal').hidden = false;
+  setTimeout(() => document.getElementById('amName').focus(), 80);
+}
+function closeAddModuleModal(){
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  document.getElementById('addModuleModal').hidden = true;
+  unlockBodyScroll();
+}
+function saveNewModule(){
+  const name = document.getElementById('amName').value.trim();
+  const icon = document.getElementById('amIcon').value.trim() || '📌';
+  if(!name){ showToast('请输入模块名称'); return; }
+  const id = 'mod_' + uid();
+  db.modules.push({
+    id, name, icon, color: selectedAmColor, metrics: []
+  });
+  saveDB();
+  closeAddModuleModal();
+  switchToView(id);
+  showToast(`已创建模块「${name}」✨`);
 }
 
 function groupByDate(recs){
@@ -2693,59 +5187,75 @@ function openRecords(id){
   const f = findMetric(id);
   if(!f) return;
   if(!Array.isArray(f.m.records)) f.m.records = [];
+  currentReviewRecordsGoalId = null;
   currentRecordsId = id;
   document.getElementById('recordsTitle').textContent = `${f.m.icon||'📌'} ${f.m.name}`;
   const count = f.m.records.length;
   document.getElementById('recordsSub').textContent = `${f.mod.name} · 共 ${count} 条记录`;
   document.getElementById('recordsSearch').value = '';
+  document.getElementById('recordsDateSearch').value = '';
   lockBodyScroll();
   document.getElementById('recordsModal').hidden = false;
   renderRecordsPanel();
 }
 
 function renderRecordsPanel(){
-  const id = currentRecordsId;
-  if(!id) return;
-  const f = findMetric(id);
-  if(!f) return;
-  const m = f.m;
-  if(!Array.isArray(m.records)) m.records = [];
+  let m = null;
+  let isReviewReadOnly = false;
+  let rawRecs = [];
+
+  if(currentReviewRecordsGoalId){
+    const goal = (db.completedGoals || []).find(g => g.id === currentReviewRecordsGoalId);
+    if(!goal) return;
+    m = goal;
+    isReviewReadOnly = true;
+    rawRecs = filterRecordsByDateRange(goal.records);
+  } else if(currentRecordsId){
+    const f = findMetric(currentRecordsId);
+    if(!f) return;
+    m = f.m;
+    if(!Array.isArray(m.records)) m.records = [];
+    rawRecs = m.records;
+  } else {
+    return;
+  }
 
   const q    = (document.getElementById('recordsSearch').value || '').trim().toLowerCase();
+  const dQ   = (document.getElementById('recordsDateSearch').value || '').trim();
   const sort = document.getElementById('recordsSort').value;
 
-  let recs = m.records.slice().sort((a,b) => new Date(a.t) - new Date(b.t));
+  let recs = rawRecs.slice().sort((a,b) => new Date(a.t) - new Date(b.t));
   if(sort === 'desc') recs.reverse();
+  if(dQ){
+    recs = recs.filter(r => fmtTime(r.t).startsWith(dQ));
+  }
   if(q){
     recs = recs.filter(r =>
       (r.note || '').toLowerCase().includes(q) ||
-      String(r.v).includes(q)
+      String(r.v).includes(q) ||
+      fmtTime(r.t).toLowerCase().includes(q)
     );
   }
 
   const listEl = document.getElementById('recordsList');
   if(!recs.length){
-    listEl.innerHTML = `<div class="empty">${q ? '没有匹配的记录' : '暂无记录'}</div>`;
+    listEl.classList.remove('scrollable');
+    listEl.innerHTML = `<div class="empty">${(q || dQ) ? '没有匹配的记录' : '暂无记录'}</div>`;
     return;
   }
 
-  const groups = groupByDate(recs);
+  listEl.classList.toggle('scrollable', recs.length > 8);
   const timeFn = isMobile() ? fmtTimeShort : fmtTime;
 
-  listEl.innerHTML = groups.map(g => `
-    <div class="rec-group">
-      <div class="rec-group-title">${g.label} <span>(${g.recs.length})</span></div>
-      ${g.recs.map(r => `
-        <div class="rec-row">
-          <span class="rec-time">${timeFn(r.t)}</span>
-          <span class="rec-val">${fmtVal(Number(r.v), m.unit, m.scale)}</span>
-          <span class="rec-note">${esc(r.note || '')}</span>
-          <span class="rec-acts">
-            <button class="btn xs ghost" data-act="edit" data-id="${id}" data-rid="${r.id}">改</button>
-            <button class="btn xs danger" data-act="del" data-id="${id}" data-rid="${r.id}">删</button>
-          </span>
-        </div>
-      `).join('')}
+  listEl.innerHTML = recs.map(r => `
+    <div class="rec-row">
+      <span class="rec-time">${timeFn(r.t)}</span>
+      <span class="rec-val">${fmtVal(Number(r.v), m.unit, m.scale)}</span>
+      <span class="rec-note">${esc(r.note || '')}</span>
+      ${isReviewReadOnly ? '' : `<span class="rec-acts">
+        <button class="btn xs ghost" data-act="edit" data-id="${currentRecordsId}" data-rid="${r.id}">改</button>
+        <button class="btn xs danger" data-act="del" data-id="${currentRecordsId}" data-rid="${r.id}">删</button>
+      </span>`}
     </div>
   `).join('');
 }
@@ -2756,14 +5266,21 @@ function renderDataView(){
     const c = Array.isArray(x.m.records) ? x.m.records.length : 0;
     return c ? `${x.mod.name} · ${x.m.name}：${c} 条` : null;
   }).filter(Boolean);
+  const revCount = (db.completedGoals || []).length;
+  const tdCount  = (db.journal && db.journal.todos) ? db.journal.todos.length : 0;
+  const evCount  = (db.journal && db.journal.events) ? db.journal.events.length : 0;
+  if(tdCount) counts.push(`✅ 手帐今日待办：${tdCount} 条`);
+  if(evCount) counts.push(`📅 手帐日历事项：${evCount} 条`);
+  if(revCount) counts.push(`🏆 Review 已完成目标：${revCount} 个`);
 
   const canShare = !!(navigator.share);
 
   el.innerHTML = `
     <div class="view-head">
       <div>
-        <h2>🗂️ 数据管理</h2>
-        <p class="sub">数据保存在本机浏览器中。手机与电脑之间同步，推荐用「复制备份文本」→ 发给自己 → 另一台设备粘贴导入。</p>
+        <div class="view-kicker">DATA & BACKUP</div>
+        <h2>🗂️ 数据导出与备份</h2>
+        <p class="sub">日常记录与 Review 已完成目标合并保存在同一份 JSON 中，支持完整导出与导入。</p>
       </div>
     </div>
 
@@ -2776,9 +5293,8 @@ function renderDataView(){
           ${canShare ? `<button class="btn ghost" id="btnShare">📲 系统分享</button>` : ''}
         </div>
         <p class="muted small">
-          · 电脑上推荐「下载 JSON 文件」。<br>
-          · 手机上推荐「复制备份文本」，粘贴到微信文件传输助手 / 备忘录 / 邮件发给自己。<br>
-          · iOS / Android 支持系统分享时，可一键发到微信、AirDrop、邮件等。
+          · 导出文件包含全部模块、指标设置、日常记录及 Review 已完成目标。<br>
+          · 手机上推荐「复制备份文本」，粘贴到微信文件传输助手 / 备忘录 / 邮件发给自己。
         </p>
       </div>
 
@@ -2793,9 +5309,26 @@ function renderDataView(){
         <div class="row-btns" style="margin-top:12px">
           <button class="btn" id="btnImportText">导入这段文本</button>
         </div>
-        <p class="muted small" style="margin-bottom:0">导入会覆盖当前全部数据（含指标设置），请谨慎操作。</p>
+        <p class="muted small" style="margin-bottom:0">导入会覆盖当前全部数据（含指标设置与 Review 成果），请谨慎操作。</p>
       </div>
     </div>
+
+    ${(db.archivedModules && db.archivedModules.length) ? `
+    <div class="panel">
+      <div class="panel-head"><h3>📦 已移除的模块（历史数据已保留）</h3></div>
+      <div>
+        ${db.archivedModules.map((am, idx) => {
+          const rCnt = (am.metrics || []).reduce((s, m) => s + ((m.records || []).length), 0);
+          return `<div class="archived-row">
+            <div>
+              <b>${esc(am.icon||'📌')} ${esc(am.name)}</b>
+              <span class="muted small" style="margin-left:8px">${(am.metrics||[]).length} 个指标 · ${rCnt} 条记录</span>
+            </div>
+            <button class="btn sm ghost" data-restore-mod="${idx}">♻️ 恢复模块</button>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>` : ''}
 
     <div class="panel">
       <div class="panel-head"><h3>📋 当前数据概览</h3></div>
@@ -2817,11 +5350,25 @@ function renderDataView(){
     doImport(txt);
   });
   el.querySelector('#fileImport').addEventListener('change', importFile);
+  el.querySelectorAll('button[data-restore-mod]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.restoreMod);
+      const am = (db.archivedModules || [])[idx];
+      if(!am) return;
+      db.archivedModules.splice(idx, 1);
+      delete am.archivedAt;
+      db.modules.push(am);
+      saveDB();
+      rerender();
+      showToast(`已恢复模块「${am.name}」♻️`);
+    });
+  });
+
   el.querySelector('#btnClear').addEventListener('click', async () => {
-    if(!(await showConfirm('确定清空所有记录与指标吗？此操作不可撤销。'))) return;
-    db = { v:2, modules: DEFAULT_MODULES() };
+    if(!(await showConfirm('确定清空所有记录、指标与 Review 成果吗？此操作不可撤销。'))) return;
+    db = normalizeDB({ v:2, modules: DEFAULT_MODULES(), completedGoals: [] });
     saveDB();
-    rerender();
+    switchToView('overview');
   });
 }
 
@@ -2904,7 +5451,7 @@ async function doImport(txt){
   try{
     const d = JSON.parse(txt);
     if(!d || !Array.isArray(d.modules)) throw new Error('文件格式不正确');
-    if(!(await showConfirm('导入将覆盖当前全部数据（含指标设置），确定继续吗？'))) return;
+    if(!(await showConfirm('导入将覆盖当前全部数据（含指标设置与 Review 成果），确定继续吗？'))) return;
     db = normalizeDB(d);
     saveDB();
     rerender();
@@ -3016,13 +5563,30 @@ function manageRowHTML(m){
   </div>`;
 }
 
+let selectedMmColor = MODULE_COLORS[0];
 function openManage(modId){
   const mod = findModule(modId);
   if(!mod) return;
   manageCtx = { modId };
   document.getElementById('manageModName').textContent = `${mod.icon} ${mod.name}`;
+  document.getElementById('mmIcon').value = mod.icon || '📌';
+  document.getElementById('mmName').value = mod.name || '';
+  selectedMmColor = mod.color || MODULE_COLORS[0];
+  const swEl = document.getElementById('mmColors');
+  swEl.innerHTML = MODULE_COLORS.map(c =>
+    `<button type="button" class="swatch ${c === selectedMmColor ? 'active' : ''}" data-color="${c}" style="background:${c}"></button>`
+  ).join('');
+  swEl.querySelectorAll('.swatch').forEach(b => {
+    b.addEventListener('click', () => {
+      selectedMmColor = b.dataset.color;
+      swEl.querySelectorAll('.swatch').forEach(x => x.classList.toggle('active', x === b));
+    });
+  });
+
   document.getElementById('manageList').innerHTML =
     mod.metrics.map(manageRowHTML).join('') || '';
+  const delBtn = document.getElementById('delModuleBtn');
+  if(delBtn) delBtn.hidden = false;
   lockBodyScroll();
   document.getElementById('manageModal').hidden = false;
 }
@@ -3075,6 +5639,11 @@ async function saveManage(){
     if(!ok) return;
   }
 
+  const newModName = document.getElementById('mmName').value.trim();
+  const newModIcon = document.getElementById('mmIcon').value.trim() || '📌';
+  if(newModName) mod.name = newModName;
+  mod.icon = newModIcon;
+  mod.color = selectedMmColor;
   mod.metrics = result;
   saveDB();
   closeManage();
@@ -3083,15 +5652,16 @@ async function saveManage(){
 
 function renderView(name){
   currentView = name;
-  let theme = VIEW_THEME.overview;
-  if(name === 'data') theme = VIEW_THEME.data;
-  else if(name !== 'overview'){
+  let theme = STATIC_THEMES[name] || STATIC_THEMES.overview;
+  if(!STATIC_THEMES[name]){
     const mod = findModule(name);
     if(mod) theme = mod.color;
   }
   setTheme(theme);
 
   if(name === 'overview') renderOverview();
+  else if(name === 'review') renderReviewView();
+  else if(name === 'journal') renderJournalView();
   else if(name === 'data') renderDataView();
   else {
     const mod = findModule(name);
@@ -3099,36 +5669,47 @@ function renderView(name){
   }
 }
 
-const tabsEl = document.getElementById('tabs');
-[...tabsEl.querySelectorAll('button[data-view]')].forEach(b => {
-  b.style.setProperty('--tc', VIEW_THEME[b.dataset.view] || '#007aff');
-});
-tabsEl.addEventListener('click', e => {
-  const btn = e.target.closest('button[data-view]');
-  if(!btn) return;
-  document.getElementById('recordsModal').hidden = true;
-  currentRecordsId = null;
-  unlockBodyScroll();
-
-  tabsEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + btn.dataset.view));
-  renderView(btn.dataset.view);
-  window.scrollTo({ top:0, behavior:'smooth' });
-});
-
 function switchToView(viewName){
-  const tabBtn = tabsEl.querySelector(`button[data-view="${viewName}"]`);
-  if(!tabBtn) return;
   document.getElementById('recordsModal').hidden = true;
   currentRecordsId = null;
+  currentReviewRecordsGoalId = null;
   unlockBodyScroll();
-  tabsEl.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === tabBtn));
+
+  currentView = viewName;
+  renderTabs();
+
+  if(!STATIC_THEMES[viewName]) ensureModuleSection(viewName);
+
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
   renderView(viewName);
+  renderFloatTodoWidget();
   window.scrollTo({ top:0, behavior:'smooth' });
 }
 
-document.querySelector('main').addEventListener('click', e => {
+/* =========================================================
+   事件绑定
+   ========================================================= */
+const tabsEl = document.getElementById('tabs');
+tabsEl.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-view]');
+  if(!btn) return;
+  switchToView(btn.dataset.view);
+});
+
+document.getElementById('openAddModBtn').addEventListener('click', openAddModuleModal);
+document.getElementById('openJournalBtn').addEventListener('click', () => switchToView('journal'));
+document.getElementById('openDataBtn').addEventListener('click', () => switchToView('data'));
+
+enablePointerSort(tabsEl, 'button.mod-tab', '.tab-drag-dot', (newIds) => {
+  const map = new Map(db.modules.map(m => [m.id, m]));
+  db.modules = newIds.map(id => map.get(id)).filter(Boolean);
+  saveDB();
+  renderTabs();
+  if(currentView === 'overview') renderOverview();
+});
+
+document.getElementById('mainWrap').addEventListener('click', e => {
+  if(e.target.closest('.drag-handle')) return;
   const jumpEl = e.target.closest('[data-jump]');
   if(jumpEl){
     switchToView(jumpEl.dataset.jump);
@@ -3145,6 +5726,8 @@ document.querySelector('main').addEventListener('click', e => {
     openManage(id);
   } else if(act === 'records'){
     openRecords(id);
+  } else if(act === 'complete'){
+    openCompleteGoalModal(id);
   }
 });
 
@@ -3168,16 +5751,65 @@ document.getElementById('modal').addEventListener('click', e => {
   if(e.target.id === 'modal') closeRecordModal();
 });
 
+document.getElementById('cgStatusSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-status]');
+  if(b) setCgStatus(b.dataset.status);
+});
+document.getElementById('cgCancel').addEventListener('click', closeCompleteGoalModal);
+document.getElementById('cgSave').addEventListener('click', saveCompleteGoal);
+document.getElementById('completeGoalModal').addEventListener('click', e => {
+  if(e.target.id === 'completeGoalModal') closeCompleteGoalModal();
+});
+
+document.getElementById('ceKindSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-kind]');
+  if(b) setCeKind(b.dataset.kind);
+});
+document.getElementById('ceDelete').addEventListener('click', async () => {
+  if(!editingCalEventId) return;
+  if(!(await showConfirm('确定删除这条日历事项吗？'))) return;
+  db.journal.events = (db.journal.events || []).filter(x => x.id !== editingCalEventId);
+  saveDB();
+  closeCalEventModal();
+  renderFloatTodoWidget();
+  if(currentView === 'journal') renderJournalView();
+  if(activeDayModalDate && !document.getElementById('dayEventsModal').hidden) openDayEventsModal(activeDayModalDate);
+  showToast('已删除事项');
+});
+document.getElementById('deClose').addEventListener('click', closeDayEventsModal);
+document.getElementById('deAddBtn').addEventListener('click', () => {
+  const d = activeDayModalDate || calSelectedDate;
+  openCalEventModal(d);
+});
+document.getElementById('dayEventsModal').addEventListener('click', e => {
+  if(e.target.id === 'dayEventsModal') closeDayEventsModal();
+});
+document.getElementById('ceCancel').addEventListener('click', closeCalEventModal);
+document.getElementById('ceSave').addEventListener('click', saveCalEvent);
+document.getElementById('calEventModal').addEventListener('click', e => {
+  if(e.target.id === 'calEventModal') closeCalEventModal();
+});
+document.getElementById('tfToggle').addEventListener('click', () => {
+  todoFloatExpanded = !todoFloatExpanded;
+  renderFloatTodoWidget();
+});
+document.getElementById('amCancel').addEventListener('click', closeAddModuleModal);
+document.getElementById('amSave').addEventListener('click', saveNewModule);
+document.getElementById('addModuleModal').addEventListener('click', e => {
+  if(e.target.id === 'addModuleModal') closeAddModuleModal();
+});
+
 document.getElementById('recordsClose').addEventListener('click', () => {
   document.getElementById('recordsModal').hidden = true;
   currentRecordsId = null;
-  unlockBodyScroll();
+  currentReviewRecordsGoalId = null;
   unlockBodyScroll();
 });
 document.getElementById('recordsModal').addEventListener('click', async e => {
   if(e.target.id === 'recordsModal'){
     document.getElementById('recordsModal').hidden = true;
     currentRecordsId = null;
+  currentReviewRecordsGoalId = null;
     unlockBodyScroll();
     return;
   }
@@ -3202,12 +5834,29 @@ document.getElementById('recordsModal').addEventListener('click', async e => {
   }
 });
 document.getElementById('recordsSearch').addEventListener('input', renderRecordsPanel);
+document.getElementById('recordsDateSearch').addEventListener('change', renderRecordsPanel);
 document.getElementById('recordsSort').addEventListener('change', renderRecordsPanel);
 
 document.getElementById('manageCancel').addEventListener('click', closeManage);
 document.getElementById('manageSave').addEventListener('click', saveManage);
 document.getElementById('manageModal').addEventListener('click', e => {
   if(e.target.id === 'manageModal') closeManage();
+});
+document.getElementById('delModuleBtn').addEventListener('click', async () => {
+  if(!manageCtx) return;
+  const mod = findModule(manageCtx.modId);
+  if(!mod) return;
+  const recCnt = mod.metrics.reduce((s, m) => s + ((m.records || []).length), 0);
+  if(!(await showConfirm(`确定移除模块「${mod.name}」吗？\n已录入的 ${recCnt} 条数据会安全保留在「数据」页中，可随时恢复或导出。`))) return;
+  if(!Array.isArray(db.archivedModules)) db.archivedModules = [];
+  db.archivedModules.push({ ...mod, archivedAt: new Date().toISOString() });
+  db.modules = db.modules.filter(m => m.id !== mod.id);
+  saveDB();
+  closeManage();
+  const sec = document.getElementById('view-' + mod.id);
+  if(sec) sec.remove();
+  switchToView('overview');
+  showToast(`已移除模块「${mod.name}」，数据已保留在「数据」页`);
 });
 document.getElementById('addMetricBtn').addEventListener('click', () => {
   document.getElementById('manageList').insertAdjacentHTML('beforeend', manageRowHTML(null));
@@ -3233,15 +5882,22 @@ document.getElementById('manageList').addEventListener('click', async e => {
 document.addEventListener('keydown', e => {
   if(e.key === 'Escape'){
     if(!document.getElementById('modal').hidden) closeRecordModal();
+    if(!document.getElementById('completeGoalModal').hidden) closeCompleteGoalModal();
+    if(!document.getElementById('addModuleModal').hidden) closeAddModuleModal();
+    if(!document.getElementById('calEventModal').hidden) closeCalEventModal();
+    if(!document.getElementById('dayEventsModal').hidden) closeDayEventsModal();
     if(!document.getElementById('manageModal').hidden) closeManage();
     if(!document.getElementById('recordsModal').hidden){
       document.getElementById('recordsModal').hidden = true;
       currentRecordsId = null;
+  currentReviewRecordsGoalId = null;
       unlockBodyScroll();
     }
   }
   if(e.key === 'Enter'){
     if(!document.getElementById('modal').hidden) saveRecord();
+    else if(!document.getElementById('completeGoalModal').hidden) saveCompleteGoal();
+    else if(!document.getElementById('addModuleModal').hidden) saveNewModule();
   }
 });
 
@@ -3252,14 +5908,15 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     if(currentView === 'overview') drawMainChart();
+    else if(currentView === 'review') drawReviewGoalChart();
   }, 200);
 });
 window.addEventListener('orientationchange', () => {
   setTimeout(() => rerender(), 260);
 });
 
-tabsEl.querySelector('button[data-view="overview"]').classList.add('active');
-renderView('overview');
+renderTabs();
+switchToView('overview');
 </script>
 </body>
 </html>
