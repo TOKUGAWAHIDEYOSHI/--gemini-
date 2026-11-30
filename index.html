@@ -3652,6 +3652,8 @@ function eyeBtnHTML(extraCls = ''){
   return `<button type="button" class="eye-btn ${assetNumbersVisible ? 'on' : ''} ${extraCls}" data-toggle-asset-eye="1" title="${assetNumbersVisible ? '隐藏资产数字' : '显示资产数字'}" aria-label="切换资产数字显示">${assetNumbersVisible ? '👁️' : '🙈'}</button>`;
 }
 let journalSearchQuery = '';
+let exportStartDate = '';
+let exportEndDate = '';
 
 function addTodoItem(text){
   const t = (text || '').trim();
@@ -5381,13 +5383,18 @@ function renderDataView(){
     <div class="data-grid">
       <div class="panel">
         <div class="panel-head"><h3>📤 导出备份</h3></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:var(--surface);border-radius:12px">
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted)">开始 <input type="date" id="exportStart" value="${esc(exportStartDate)}" style="background:#fff" /></label>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted)">结束 <input type="date" id="exportEnd" value="${esc(exportEndDate)}" style="background:#fff" /></label>
+          <button type="button" class="btn xs ghost" id="exportResetDate">全部时间</button>
+        </div>
         <div class="row-btns">
           <button class="btn" id="btnExport">⬇️ 下载 JSON 文件</button>
           <button class="btn ghost" id="btnCopy">📋 复制备份文本</button>
           ${canShare ? `<button class="btn ghost" id="btnShare">📲 系统分享</button>` : ''}
         </div>
         <p class="muted small">
-          · 导出文件包含全部模块、指标设置、日常记录及 Review 已完成目标。<br>
+          · 留空表示导出全部时间数据；设置开始/结束日期后，下载、复制与分享均只导出该时间段内的记录、Review 与手帐事项。<br>
           · 手机上推荐「复制备份文本」，粘贴到微信文件传输助手 / 备忘录 / 邮件发给自己。
         </p>
       </div>
@@ -5395,15 +5402,18 @@ function renderDataView(){
       <div class="panel">
         <div class="panel-head"><h3>📥 导入备份</h3></div>
         <div class="row-btns">
-          <label class="btn ghost" for="fileImport">📁 选择 JSON 文件</label>
+          <label class="btn ghost" for="fileImport">📁 选择文件（覆盖原数据）</label>
           <input type="file" id="fileImport" accept="application/json,.json,text/plain" hidden />
-          <button class="btn ghost" id="btnPasteImport">📋 从剪贴板读取</button>
+          <label class="btn ghost" for="fileImportMerge">🔀 选择文件（合并去重）</label>
+          <input type="file" id="fileImportMerge" accept="application/json,.json,text/plain" hidden />
+          <button class="btn ghost" id="btnPasteImport">📋 从剪贴板填入</button>
         </div>
-        <textarea id="importText" placeholder="也可以直接把备份 JSON 粘贴到这里，然后点下方「导入这段文本」"></textarea>
+        <textarea id="importText" placeholder="也可以直接把备份 JSON 粘贴到这里，选择「导入并合并」或「覆盖导入」"></textarea>
         <div class="row-btns" style="margin-top:12px">
-          <button class="btn" id="btnImportText">导入这段文本</button>
+          <button class="btn" id="btnMergeText">🔀 导入并合并（保留现有）</button>
+          <button class="btn danger" id="btnImportText">⚠️ 覆盖原有数据导入</button>
         </div>
-        <p class="muted small" style="margin-bottom:0">导入会覆盖当前全部数据（含指标设置与 Review 成果），请谨慎操作。</p>
+        <p class="muted small" style="margin-bottom:0">「导入并合并」会自动将导入数据与现有数据去重后合并（含指标记录、Review 成果、待办与日历）；「覆盖导入」会替换当前全部数据。</p>
       </div>
     </div>
 
@@ -5433,17 +5443,48 @@ function renderDataView(){
     </div>
   `;
 
+  el.querySelector('#exportStart').addEventListener('change', e => { exportStartDate = e.target.value; });
+  el.querySelector('#exportEnd').addEventListener('change', e => { exportEndDate = e.target.value; });
+  el.querySelector('#exportResetDate').addEventListener('click', () => {
+    exportStartDate = '';
+    exportEndDate = '';
+    el.querySelector('#exportStart').value = '';
+    el.querySelector('#exportEnd').value = '';
+    showToast('已重置为导出全部时间数据');
+  });
   el.querySelector('#btnExport').addEventListener('click', exportFile);
   el.querySelector('#btnCopy').addEventListener('click', copyBackup);
   const shareBtn = el.querySelector('#btnShare');
   if(shareBtn) shareBtn.addEventListener('click', shareBackup);
-  el.querySelector('#btnPasteImport').addEventListener('click', pasteImport);
+  el.querySelector('#btnPasteImport').addEventListener('click', async () => {
+    try{
+      const txt = await navigator.clipboard.readText();
+      if(!txt || !txt.trim()){ showToast('剪贴板为空'); return; }
+      el.querySelector('#importText').value = txt.trim();
+      showToast('已读取剪贴板，请点「导入并合并」或「覆盖导入」');
+    }catch(e){
+      showToast('无法读取剪贴板（可能需要授权），请手动粘贴到文本框');
+    }
+  });
+  el.querySelector('#btnMergeText').addEventListener('click', () => {
+    const txt = el.querySelector('#importText').value.trim();
+    if(!txt){ showToast('请先粘贴备份文本'); return; }
+    doMergeImport(txt);
+  });
   el.querySelector('#btnImportText').addEventListener('click', () => {
     const txt = el.querySelector('#importText').value.trim();
     if(!txt){ showToast('请先粘贴备份文本'); return; }
     doImport(txt);
   });
   el.querySelector('#fileImport').addEventListener('change', importFile);
+  el.querySelector('#fileImportMerge').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => doMergeImport(String(reader.result || ''));
+    reader.readAsText(file);
+    e.target.value = '';
+  });
   el.querySelectorAll('button[data-restore-mod]').forEach(btn => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.restoreMod);
@@ -5466,12 +5507,56 @@ function renderDataView(){
   });
 }
 
+function inExportRange(dateStrOrIso){
+  if(!exportStartDate && !exportEndDate) return true;
+  if(!dateStrOrIso) return false;
+  const sMs = exportStartDate ? new Date(exportStartDate + 'T00:00:00').getTime() : null;
+  const eMs = exportEndDate   ? new Date(exportEndDate   + 'T23:59:59').getTime() : null;
+  const raw = String(dateStrOrIso).length === 10 ? (dateStrOrIso + 'T12:00:00') : dateStrOrIso;
+  const t = new Date(raw).getTime();
+  if(isNaN(t)) return false;
+  if(sMs !== null && t < sMs) return false;
+  if(eMs !== null && t > eMs) return false;
+  return true;
+}
+
+function getExportDB(){
+  if(!exportStartDate && !exportEndDate) return db;
+  const cloned = JSON.parse(JSON.stringify(db));
+  (cloned.modules || []).forEach(mod => {
+    (mod.metrics || []).forEach(m => {
+      m.records = (m.records || []).filter(r => inExportRange(r.t));
+    });
+  });
+  (cloned.archivedModules || []).forEach(mod => {
+    (mod.metrics || []).forEach(m => {
+      m.records = (m.records || []).filter(r => inExportRange(r.t));
+    });
+  });
+  cloned.completedGoals = (cloned.completedGoals || []).filter(g => inExportRange(g.completedAt)).map(g => ({
+    ...g,
+    records: (g.records || []).filter(r => inExportRange(r.t))
+  }));
+  if(cloned.journal){
+    cloned.journal.todos = (cloned.journal.todos || []).filter(td =>
+      inExportRange(td.createdDate || td.createdAt) || (td.completedDate && inExportRange(td.completedDate))
+    );
+    cloned.journal.events = (cloned.journal.events || []).filter(ev => inExportRange(ev.date));
+  }
+  return cloned;
+}
+
 function backupFilename(){
+  if(exportStartDate || exportEndDate){
+    const s = (exportStartDate || 'start').replace(/-/g, '');
+    const e = (exportEndDate || 'now').replace(/-/g, '');
+    return `ASCEND_${s}_${e}.json`;
+  }
   const d = new Date();
   const p = n => String(n).padStart(2,'0');
   return `ASCEND_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`;
 }
-function backupText(){ return JSON.stringify(db, null, 2); }
+function backupText(){ return JSON.stringify(getExportDB(), null, 2); }
 
 function exportFile(){
   const blob = new Blob([backupText()], { type:'application/json' });
@@ -5552,6 +5637,108 @@ async function doImport(txt){
     showToast('导入成功 ✅');
   }catch(err){
     showToast('导入失败：' + err.message);
+  }
+}
+
+async function doMergeImport(txt){
+  try{
+    const raw = JSON.parse(txt);
+    if(!raw || !Array.isArray(raw.modules)) throw new Error('文件格式不正确');
+    const imp = normalizeDB(raw);
+    if(!(await showConfirm('将把导入的数据与当前数据去重合并（不会丢失现有记录），确定继续吗？'))) return;
+
+    let addedRecs = 0, addedMetrics = 0, addedGoals = 0, addedTodos = 0, addedEvents = 0;
+
+    // 1. 合并模块、指标与历史记录
+    imp.modules.forEach(impMod => {
+      let targetMod = db.modules.find(m => m.id === impMod.id) || db.modules.find(m => m.name === impMod.name);
+      if(!targetMod){
+        const cloned = JSON.parse(JSON.stringify(impMod));
+        db.modules.push(cloned);
+        addedMetrics += cloned.metrics.length;
+        addedRecs += cloned.metrics.reduce((s, m) => s + m.records.length, 0);
+        return;
+      }
+      impMod.metrics.forEach(impMet => {
+        let targetMet = targetMod.metrics.find(m => m.id === impMet.id) ||
+                        targetMod.metrics.find(m => m.name === impMet.name && m.unit === impMet.unit);
+        if(!targetMet){
+          const clonedM = JSON.parse(JSON.stringify(impMet));
+          targetMod.metrics.push(clonedM);
+          addedMetrics++;
+          addedRecs += clonedM.records.length;
+          return;
+        }
+        const existingIds = new Set(targetMet.records.map(r => r.id));
+        const existingSigs = new Set(targetMet.records.map(r => `${r.t}|${Number(r.v)}|${(r.note||'').trim()}`));
+        impMet.records.forEach(r => {
+          const sig = `${r.t}|${Number(r.v)}|${(r.note||'').trim()}`;
+          if(!existingIds.has(r.id) && !existingSigs.has(sig)){
+            targetMet.records.push({ ...r });
+            existingIds.add(r.id);
+            existingSigs.add(sig);
+            addedRecs++;
+          }
+        });
+      });
+    });
+
+    // 2. 合并已移除模块（去重）
+    if(!Array.isArray(db.archivedModules)) db.archivedModules = [];
+    const activeModIds = new Set(db.modules.map(m => m.id));
+    const archModIds = new Set(db.archivedModules.map(m => m.id));
+    (imp.archivedModules || []).forEach(am => {
+      if(!activeModIds.has(am.id) && !archModIds.has(am.id)){
+        db.archivedModules.push(JSON.parse(JSON.stringify(am)));
+        archModIds.add(am.id);
+      }
+    });
+
+    // 3. 合并 Review 已归档目标（去重）
+    if(!Array.isArray(db.completedGoals)) db.completedGoals = [];
+    const goalIds = new Set(db.completedGoals.map(g => g.id));
+    const goalSigs = new Set(db.completedGoals.map(g => `${g.metricName}|${g.completedAt}|${g.achieved}`));
+    (imp.completedGoals || []).forEach(g => {
+      const sig = `${g.metricName}|${g.completedAt}|${g.achieved}`;
+      if(!goalIds.has(g.id) && !goalSigs.has(sig)){
+        db.completedGoals.push(JSON.parse(JSON.stringify(g)));
+        goalIds.add(g.id);
+        goalSigs.add(sig);
+        addedGoals++;
+      }
+    });
+
+    // 4. 合并手帐今日待办（去重）
+    const todoIds = new Set(db.journal.todos.map(t => t.id));
+    const todoSigs = new Set(db.journal.todos.map(t => `${(t.text||'').trim()}|${t.createdDate||''}`));
+    (imp.journal.todos || []).forEach(td => {
+      const sig = `${(td.text||'').trim()}|${td.createdDate||''}`;
+      if(!todoIds.has(td.id) && !todoSigs.has(sig)){
+        db.journal.todos.push({ ...td });
+        todoIds.add(td.id);
+        todoSigs.add(sig);
+        addedTodos++;
+      }
+    });
+
+    // 5. 合并手帐日历事项与周期记录（去重）
+    const evIds = new Set(db.journal.events.map(e => e.id));
+    const evSigs = new Set(db.journal.events.map(e => `${(e.title||'').trim()}|${e.date}|${e.kind||'schedule'}`));
+    (imp.journal.events || []).forEach(ev => {
+      const sig = `${(ev.title||'').trim()}|${ev.date}|${ev.kind||'schedule'}`;
+      if(!evIds.has(ev.id) && !evSigs.has(sig)){
+        db.journal.events.push({ ...ev });
+        evIds.add(ev.id);
+        evSigs.add(sig);
+        addedEvents++;
+      }
+    });
+
+    saveDB();
+    rerender();
+    showToast(`合并完成 ✅\n新增 ${addedRecs} 条记录 · ${addedGoals} 项Review · ${addedTodos} 条待办 · ${addedEvents} 条日历`);
+  }catch(err){
+    showToast('合并失败：' + err.message);
   }
 }
 
