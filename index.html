@@ -2474,6 +2474,10 @@ function normalizeDB(d){
   if(!Array.isArray(d.archivedModules)) d.archivedModules = [];
   if(!d.journal || typeof d.journal !== 'object') d.journal = {};
   if(!Array.isArray(d.journal.todos)) d.journal.todos = [];
+  d.journal.todos.forEach(td => {
+    if(!td.createdDate) td.createdDate = td.createdAt ? td.createdAt.slice(0, 10) : todayDateStr();
+    if(td.done && !td.completedDate) td.completedDate = td.createdDate;
+  });
   if(!Array.isArray(d.journal.events)) d.journal.events = [];
   d.completedGoals.forEach(g => {
     if(!g.id) g.id = 'cg_' + uid();
@@ -3571,9 +3575,15 @@ function countdownBadge(ds){
 }
 
 function getSortedTodos(){
-  const list = (db.journal && db.journal.todos) ? db.journal.todos.slice() : [];
-  // 未完成在前，已完成自动降到最底
-  return list.sort((a, b) => Number(!!a.done) - Number(!!b.done));
+  const today = todayDateStr();
+  const list = (db.journal && db.journal.todos) ? db.journal.todos : [];
+  // 今日待办：包含所有未完成的待办（跨天自动延续）+ 今日当天勾选完成的待办
+  const active = list.filter(td => {
+    if(!td.done) return true;
+    const cDate = td.completedDate || (td.createdAt ? td.createdAt.slice(0, 10) : '');
+    return cDate === today;
+  });
+  return active.sort((a, b) => Number(!!a.done) - Number(!!b.done));
 }
 function getUpcomingEvents(){
   const list = (db.journal && db.journal.events) ? db.journal.events : [];
@@ -3612,7 +3622,15 @@ let journalSearchQuery = '';
 function addTodoItem(text){
   const t = (text || '').trim();
   if(!t) return;
-  db.journal.todos.unshift({ id: 'td_' + uid(), text: t, done: false, createdAt: new Date().toISOString() });
+  const today = todayDateStr();
+  db.journal.todos.unshift({
+    id: 'td_' + uid(),
+    text: t,
+    done: false,
+    createdAt: new Date().toISOString(),
+    createdDate: today,
+    completedDate: ''
+  });
   saveDB();
   renderFloatTodoWidget();
   if(currentView === 'journal') renderJournalView();
@@ -3621,6 +3639,7 @@ function toggleTodoItem(id){
   const td = (db.journal.todos || []).find(x => x.id === id);
   if(!td) return;
   td.done = !td.done;
+  td.completedDate = td.done ? todayDateStr() : '';
   saveDB();
   renderFloatTodoWidget();
   if(currentView === 'journal') renderJournalView();
@@ -3720,7 +3739,7 @@ function openDayEventsModal(ds){
   const hol = holidayLabel(ds);
   document.getElementById('deTitle').innerHTML = `${ds}${hol ? ` · <span style="color:#ff3b30">${esc(hol)}</span>` : ''}`;
   const evs = (db.journal.events || []).filter(ev => ev.date === ds);
-  const todos = ds === todayDateStr() ? getSortedTodos() : [];
+  const todos = ds === todayDateStr() ? getSortedTodos() : (db.journal.todos || []).filter(td => td.done && td.completedDate === ds);
   const listEl = document.getElementById('deList');
 
   const evHTML = evs.map(ev => `
@@ -3824,13 +3843,20 @@ function importICSFile(e){
 }
 
 function renderTodoHTML(todos, upcoming){
-  const listHTML = todos.length ? todos.map(td => `
+  const listHTML = todos.length ? todos.map(td => {
+    const cDate = td.createdDate || (td.createdAt ? td.createdAt.slice(0, 10) : todayDateStr());
+    const carryDays = !td.done ? -daysDiffFromToday(cDate) : 0;
+    const carryTag = carryDays > 0
+      ? `<span style="font-size:10.5px;font-weight:700;color:#d97706;background:rgba(255,159,10,0.14);padding:1px 6px;border-radius:99px;flex:none">顺延${carryDays}天</span>`
+      : '';
+    return `
     <div class="todo-item ${td.done ? 'done' : ''}">
       <div class="todo-chk" data-todo-toggle="${esc(td.id)}">${td.done ? '✓' : ''}</div>
       <div class="todo-text">${esc(td.text)}</div>
+      ${carryTag}
       <button type="button" class="todo-del" data-todo-del="${esc(td.id)}" title="删除">✕</button>
-    </div>
-  `).join('') : '<div class="empty" style="padding:12px 4px">暂无今日待办</div>';
+    </div>`;
+  }).join('') : '<div class="empty" style="padding:12px 4px">暂无今日待办</div>';
 
   const upRefHTML = upcoming.length ? `
     <div class="todo-upcoming-box">
@@ -3992,7 +4018,7 @@ function renderJournalView(){
     const isSel = ds === calSelectedDate;
     const hol = holidayLabel(ds);
     const dayEvs = (db.journal.events || []).filter(ev => ev.date === ds);
-    const dayTodos = isToday ? todos : [];
+    const dayTodos = isToday ? todos : (db.journal.todos || []).filter(td => td.done && td.completedDate === ds);
 
     const allCellItems = [
       ...dayEvs.map(ev => ({ type:'ev', ev })),
