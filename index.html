@@ -2121,6 +2121,29 @@
   }
   .jsr-row:last-child { border-bottom: 0; }
 
+
+  .cycle-log-btn {
+    background: #ffffff;
+    color: #7e22ce;
+    border: 1px solid rgba(175, 82, 222, 0.32);
+    border-radius: 99px;
+    padding: 4px 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    transition: all 0.16s;
+    white-space: nowrap;
+  }
+  .cycle-log-btn:hover {
+    background: #af52de;
+    color: #ffffff;
+    border-color: #af52de;
+    transform: translateY(-1px);
+  }
+  .cycle-log-btn:active { transform: scale(0.96); }
+
 </style>
 </head>
 <body>
@@ -4077,7 +4100,7 @@ function renderJournalView(){
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex:none">
                 <span class="cycle-days">${agoText}</span>
-                <button type="button" class="btn xs ghost" data-log-today="${esc(ev.title)}" data-log-color="${esc(ev.color||'#af52de')}" title="今天又发生了一次">记今天</button>
+                <button type="button" class="cycle-log-btn" data-log-today="${esc(ev.title)}" data-log-color="${esc(ev.color||'#af52de')}" title="今天又发生了一次">＋ 记今天</button>
               </div>
             </div>`;
           }).join('');
@@ -5669,13 +5692,21 @@ function renderView(name){
   }
 }
 
-function switchToView(viewName){
+const LAST_VIEW_KEY = 'ascend_last_view_v1';
+function isValidView(v){
+  return !!(v && (STATIC_THEMES[v] || findModule(v)));
+}
+
+function switchToView(viewName, doScroll = true){
+  if(!isValidView(viewName)) viewName = 'overview';
   document.getElementById('recordsModal').hidden = true;
   currentRecordsId = null;
   currentReviewRecordsGoalId = null;
   unlockBodyScroll();
 
   currentView = viewName;
+  try { localStorage.setItem(LAST_VIEW_KEY, viewName); } catch(e){}
+  try { history.replaceState(null, '', '#' + viewName); } catch(e){}
   renderTabs();
 
   if(!STATIC_THEMES[viewName]) ensureModuleSection(viewName);
@@ -5683,7 +5714,7 @@ function switchToView(viewName){
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
   renderView(viewName);
   renderFloatTodoWidget();
-  window.scrollTo({ top:0, behavior:'smooth' });
+  if(doScroll) window.scrollTo({ top:0, behavior:'smooth' });
 }
 
 /* =========================================================
@@ -5915,8 +5946,12 @@ window.addEventListener('orientationchange', () => {
   setTimeout(() => rerender(), 260);
 });
 
+const hashView = (location.hash || '').replace(/^#/, '');
+let savedView = '';
+try { savedView = localStorage.getItem(LAST_VIEW_KEY) || ''; } catch(e){}
+const initialView = isValidView(hashView) ? hashView : (isValidView(savedView) ? savedView : 'overview');
 renderTabs();
-switchToView('overview');
+switchToView(initialView, false);
 </script>
 </body>
 </html>
