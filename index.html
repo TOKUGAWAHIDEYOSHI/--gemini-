@@ -3811,7 +3811,7 @@ function renderTodoHTML(todos, upcoming){
 
   const upRefHTML = upcoming.length ? `
     <div class="todo-upcoming-box">
-      <div class="todo-upcoming-label">📅 来自日历 · 临近事项（仅作提醒，不计入待办）</div>
+      <div class="todo-upcoming-label">📅 来自日历 · 临近事项</div>
       ${upcoming.slice(0, 4).map(ev => {
         const cb = countdownBadge(ev.date);
         return `<div class="todo-ref-item" style="border-left:3px solid ${ev.color||'#007aff'}">
@@ -4060,7 +4060,7 @@ function renderJournalView(){
     <!-- 周期 / 生活记录（无需勾选，自动计算距上次天数） -->
     <div class="panel" style="margin-bottom:22px">
       <div class="panel-head">
-        <h3>🔄 周期与生活备忘（无需勾选 · 距上次天数）</h3>
+        <h3>🔄 周期与生活备忘</h3>
         <button type="button" class="btn sm" id="jAddCycleBtn">＋ 添加</button>
       </div>
       <div class="cycle-list">
