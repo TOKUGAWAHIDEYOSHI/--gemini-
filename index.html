@@ -2144,6 +2144,32 @@
   }
   .cycle-log-btn:active { transform: scale(0.96); }
 
+
+  .eye-btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-secondary);
+    width: 28px;
+    height: 28px;
+    border-radius: 99px;
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 0;
+    flex: none;
+    transition: all 0.16s;
+  }
+  .eye-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .eye-btn.on {
+    background: rgba(255, 159, 10, 0.14);
+    border-color: rgba(255, 159, 10, 0.35);
+    color: #d97706;
+  }
+
 </style>
 </head>
 <body>
@@ -3617,6 +3643,14 @@ let selectedCeColor = MODULE_COLORS[0];
 let editingCalEventId = null;
 let selectedCeKind = 'schedule';
 let todoFloatExpanded = true;
+let assetNumbersVisible = false;
+function fmtAssetMasked(val, unit, scale){
+  if(!assetNumbersVisible) return '••••••';
+  return fmtVal(val, unit, scale);
+}
+function eyeBtnHTML(extraCls = ''){
+  return `<button type="button" class="eye-btn ${assetNumbersVisible ? 'on' : ''} ${extraCls}" data-toggle-asset-eye="1" title="${assetNumbersVisible ? '隐藏资产数字' : '显示资产数字'}" aria-label="切换资产数字显示">${assetNumbersVisible ? '👁️' : '🙈'}</button>`;
+}
 let journalSearchQuery = '';
 
 function addTodoItem(text){
@@ -4412,10 +4446,13 @@ function renderOverview(){
         <div class="kpi" style="--kc:#ff9f0a">
           <div class="kpi-top">
             <div class="kpi-label">资产 · 总额</div>
-            <div class="kpi-icon-dot">💰</div>
+            <div style="display:flex;align-items:center;gap:6px">
+              ${eyeBtnHTML()}
+              <div class="kpi-icon-dot">💰</div>
+            </div>
           </div>
-          <div class="kpi-value" style="color:#d97706">${a.any ? fmtVal(a.cur,'元') : '—'}</div>
-          <div class="kpi-sub">目标合计 ${fmtVal(a.tgt,'元')}</div>
+          <div class="kpi-value" style="color:#d97706">${assetNumbersVisible ? (a.any ? fmtVal(a.cur,'元') : '—') : '••••••'}</div>
+          <div class="kpi-sub">目标合计 ${assetNumbersVisible ? fmtVal(a.tgt,'元') : '••••••'}</div>
         </div>
         <div class="kpi" style="--kc:#34c759">
           <div class="kpi-top">
@@ -4499,7 +4536,7 @@ function drawMainChart(){
       : (values.length ? values[values.length-1] : 0);
     note.innerHTML = empty
       ? '<span>该指标还没有记录，去对应模块添加第一条吧。</span>'
-      : `<span>${f.mod.name} · ${f.m.name} ｜ ${aggText} ｜ 区间合计/末值：<b>${fmtVal(total, f.m.unit, f.m.scale)}</b></span>
+      : `<span>${f.mod.name} · ${f.m.name} ｜ ${aggText} ｜ 区间合计/末值：<b>${(f.mod.id === 'asset' && !assetNumbersVisible) ? '••••••' : fmtVal(total, f.m.unit, f.m.scale)}</b></span>
          <span class="legend">
            <span style="display:inline-block;width:14px;height:2.5px;background:${trendColor};border-radius:2px"></span>
            <span>折线 = 趋势</span>
@@ -4529,20 +4566,24 @@ function metricCardHTML(mod, m){
         ${dirTagHTML(m)}
       </div>
       <div class="mc-head-right">
+        ${mod.id === 'asset' ? eyeBtnHTML() : ''}
         ${svgRingHTML(info.pct, mod.color, 46, 4.5, 11)}
       </div>
     </div>
     <div class="mc-stats-pair">
       <div class="mc-stat">
         <span class="mc-stat-label">现状</span>
-        <div class="mc-cur" style="color:${mod.color}">${fmtVal(cur, m.unit, m.scale)}</div>
+        <div class="mc-cur" style="color:${mod.color}">${(mod.id === 'asset' && !assetNumbersVisible) ? '••••••' : fmtVal(cur, m.unit, m.scale)}</div>
       </div>
       <label class="mc-stat">
         <span class="mc-stat-label">目标</span>
-        <div class="mc-tgt-wrap">
-          <input class="mc-tgt-input" type="number" step="any" data-target="${m.id}" value="${tgt}" />
-          <span class="mc-tgt-unit">${m.scale ? '级' : esc(m.unit)}</span>
-        </div>
+        ${(mod.id === 'asset' && !assetNumbersVisible)
+          ? `<div class="mc-cur" style="color:var(--text)">••••••</div>`
+          : `<div class="mc-tgt-wrap">
+              <input class="mc-tgt-input" type="number" step="any" data-target="${m.id}" value="${tgt}" />
+              <span class="mc-tgt-unit">${m.scale ? '级' : esc(m.unit)}</span>
+            </div>`
+        }
       </label>
     </div>
     ${m.hint ? `<div class="mc-hint">${esc(m.hint)}</div>` : ''}
@@ -4608,9 +4649,12 @@ function renderModuleView(mod){
       <div class="panel total-panel">
         <div>
           <div class="tp-label">💰 总资产（现金 + 金融 + 实物 + 不动产 + 其他）</div>
-          <div class="tp-value">${a.any ? fmtVal(a.cur, '元') : '—'}</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:2px">
+            <div class="tp-value" style="margin-top:0">${assetNumbersVisible ? (a.any ? fmtVal(a.cur, '元') : '—') : '••••••'}</div>
+            ${eyeBtnHTML()}
+          </div>
         </div>
-        <div class="tp-sub">目标合计：${fmtVal(a.tgt, '元')}</div>
+        <div class="tp-sub">目标合计：${assetNumbersVisible ? fmtVal(a.tgt, '元') : '••••••'}</div>
       </div>`;
   }
 
@@ -5251,6 +5295,7 @@ function openRecords(id){
 function renderRecordsPanel(){
   let m = null;
   let isReviewReadOnly = false;
+  let isAssetRec = false;
   let rawRecs = [];
 
   if(currentReviewRecordsGoalId){
@@ -5263,6 +5308,7 @@ function renderRecordsPanel(){
     const f = findMetric(currentRecordsId);
     if(!f) return;
     m = f.m;
+    isAssetRec = (f.mod.id === 'asset');
     if(!Array.isArray(m.records)) m.records = [];
     rawRecs = m.records;
   } else {
@@ -5299,7 +5345,7 @@ function renderRecordsPanel(){
   listEl.innerHTML = recs.map(r => `
     <div class="rec-row">
       <span class="rec-time">${timeFn(r.t)}</span>
-      <span class="rec-val">${fmtVal(Number(r.v), m.unit, m.scale)}</span>
+      <span class="rec-val">${(isAssetRec && !assetNumbersVisible) ? '••••••' : fmtVal(Number(r.v), m.unit, m.scale)}</span>
       <span class="rec-note">${esc(r.note || '')}</span>
       ${isReviewReadOnly ? '' : `<span class="rec-acts">
         <button class="btn xs ghost" data-act="edit" data-id="${currentRecordsId}" data-rid="${r.id}">改</button>
@@ -5763,6 +5809,16 @@ enablePointerSort(tabsEl, 'button.mod-tab', '.tab-drag-dot', (newIds) => {
   saveDB();
   renderTabs();
   if(currentView === 'overview') renderOverview();
+});
+
+document.addEventListener('click', e => {
+  const eye = e.target.closest('[data-toggle-asset-eye]');
+  if(eye){
+    e.stopPropagation();
+    assetNumbersVisible = !assetNumbersVisible;
+    rerender();
+    if(!document.getElementById('recordsModal').hidden) renderRecordsPanel();
+  }
 });
 
 document.getElementById('mainWrap').addEventListener('click', e => {
