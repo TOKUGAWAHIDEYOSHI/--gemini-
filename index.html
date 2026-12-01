@@ -1382,8 +1382,12 @@
     .hero-bento { grid-template-columns: 1fr; }
   }
   @media (max-width: 760px) {
+    body { background: var(--bg); }
     .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(245, 245, 247, 0.97); }
     .todo-float { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.98); }
+    .modal { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0, 0, 0, 0.44); }
+    .toast { backdrop-filter: none; }
+    .mp-card, .card.metric { content-visibility: auto; contain-intrinsic-size: auto 180px; }
     main { padding: 18px 14px calc(90px + env(safe-area-inset-bottom)); }
     .topbar-inner { padding: 10px 14px; gap: 10px; }
     .brand { font-size: 16px; }
@@ -4763,8 +4767,18 @@ function renderOverview(){
     saveDB();
   });
 
-  drawMainChart();
-  startPixelHero(mom.avgPct);
+  if(_isColdBoot){
+    _isColdBoot = false;
+    requestAnimationFrame(() => {
+      if(currentView === 'overview'){
+        drawMainChart();
+        startPixelHero(mom.avgPct);
+      }
+    });
+  } else {
+    drawMainChart();
+    startPixelHero(mom.avgPct);
+  }
   const psEl = el.querySelector('#pixelStage');
   if(psEl){
     psEl.addEventListener('click', () => {
@@ -5346,6 +5360,7 @@ function renderReviewListOnly(){
           <div class="review-target">目标 ${fmtVal(g.target, g.unit, g.scale)}</div>
         </div>
         <button class="btn xs ghost" data-recs-review="${esc(g.id)}" title="查看过程记录">📋 ${recCount}</button>
+        <button class="btn xs success-soft" data-restore-review="${esc(g.id)}" title="恢复到原模块继续进行">♻️ 恢复</button>
         <button class="btn xs danger" data-del-review="${esc(g.id)}" title="删除此成果">删</button>
       </div>
     </div>`;
@@ -5381,6 +5396,60 @@ function renderReviewListOnly(){
     btn.addEventListener('click', e => {
       e.stopPropagation();
       openReviewRecords(btn.dataset.recsReview);
+    });
+  });
+
+  listEl.querySelectorAll('button[data-restore-review]').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      const gid = btn.dataset.restoreReview;
+      const goal = (db.completedGoals || []).find(x => x.id === gid);
+      if(!goal) return;
+      if(!(await showConfirm(`确定将「${goal.metricName}」恢复到「${goal.moduleName || '原模块'}」继续进行吗？\n历史过程记录将完整保留。`))) return;
+
+      let mod = db.modules.find(m => m.id === goal.moduleId) || db.modules.find(m => m.name === goal.moduleName);
+      if(!mod && Array.isArray(db.archivedModules)){
+        const archIdx = db.archivedModules.findIndex(m => m.id === goal.moduleId || m.name === goal.moduleName);
+        if(archIdx !== -1){
+          mod = db.archivedModules.splice(archIdx, 1)[0];
+          delete mod.archivedAt;
+          db.modules.push(mod);
+        }
+      }
+      if(!mod){
+        mod = {
+          id: goal.moduleId || ('mod_' + uid()),
+          name: goal.moduleName || '恢复模块',
+          icon: goal.moduleIcon || '📌',
+          color: goal.moduleColor || '#007aff',
+          metrics: []
+        };
+        db.modules.push(mod);
+      }
+
+      const idExists = mod.metrics.some(m => m.id === goal.metricId) || !!findMetric(goal.metricId);
+      const restoredId = (!goal.metricId || idExists) ? ('m_' + uid()) : goal.metricId;
+
+      mod.metrics.push({
+        id: restoredId,
+        name: goal.metricName || '未命名指标',
+        icon: goal.metricIcon || '📌',
+        unit: goal.unit || '',
+        target: Number(goal.target) || 0,
+        agg: goal.agg || 'last',
+        direction: goal.direction || 'higher',
+        scale: goal.scale || '',
+        noteHint: goal.noteHint || '',
+        hint: goal.hint || '',
+        group: goal.group || '',
+        records: Array.isArray(goal.records) ? goal.records.map(r => ({ ...r })) : []
+      });
+
+      db.completedGoals = (db.completedGoals || []).filter(x => x.id !== gid);
+      saveDB();
+      renderTabs();
+      updateReviewDynamicParts();
+      showToast(`已恢复「${goal.metricName}」至「${mod.name}」继续进行 ♻️`);
     });
   });
 
@@ -5464,6 +5533,9 @@ function saveCompleteGoal(){
     scale: f.m.scale,
     agg: f.m.agg || 'last',
     direction: f.m.direction || 'higher',
+    group: f.m.group || '',
+    noteHint: f.m.noteHint || '',
+    hint: f.m.hint || '',
     status: cgStatus,
     target: getTarget(f.m.id),
     achieved: v,
@@ -6197,9 +6269,11 @@ function switchToView(viewName, doScroll = true){
   try { localStorage.setItem(LAST_VIEW_KEY, viewName); } catch(e){}
   try { history.replaceState(null, '', '#' + viewName); } catch(e){}
   renderTabs();
-  const activeTab = document.querySelector('#tabs button.active');
-  if(activeTab && activeTab.scrollIntoView){
-    activeTab.scrollIntoView({ inline:'nearest', block:'nearest', behavior:'smooth' });
+  if(doScroll){
+    const activeTab = document.querySelector('#tabs button.active');
+    if(activeTab && activeTab.scrollIntoView){
+      activeTab.scrollIntoView({ inline:'nearest', block:'nearest', behavior:'smooth' });
+    }
   }
 
   if(!STATIC_THEMES[viewName]) ensureModuleSection(viewName);
@@ -6575,11 +6649,12 @@ let savedView = '';
 try { savedView = localStorage.getItem(LAST_VIEW_KEY) || ''; } catch(e){}
 const reqView = hashView || savedView || 'overview';
 
+let _isColdBoot = true;
 function bootApp(){
   ensureDBLoaded();
   const initialView = isValidView(reqView) ? reqView : 'overview';
-  renderTabs();
   switchToView(initialView, false);
+  _isColdBoot = false;
 }
 
 try{ localStorage.removeItem(QUICK_TODO_KEY); }catch(e){}
