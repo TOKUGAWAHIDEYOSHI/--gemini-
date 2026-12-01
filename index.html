@@ -1264,6 +1264,7 @@
     animation: pop 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
     max-height: 90vh;
     overflow: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .modal-box.wide { max-width: 1060px; }
   @keyframes pop {
@@ -1295,7 +1296,7 @@
   }
   .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
 
-  .manage-list { max-height: 50vh; overflow: auto; margin-bottom: 14px; padding-right: 4px; }
+  .manage-list { margin-bottom: 14px; }
   .mrow, .manage-head {
     display: grid;
     grid-template-columns: 42px minmax(88px, 1fr) 50px minmax(112px, 124px) 64px minmax(98px, 110px) 74px 72px minmax(96px, 116px) 30px;
@@ -1477,7 +1478,7 @@
       height: 24px;
       flex: none;
     }
-    .manage-list { max-height: 46dvh; margin-bottom: 10px; }
+    .manage-list { margin-bottom: 10px; }
     #manageModal .modal-hint { padding: 10px 12px; margin: 10px 0 12px; font-size: 11.5px; line-height: 1.5; }
 
     .btn { min-height: 38px; }
@@ -3663,9 +3664,11 @@ function assetSummary(){
   let cur = 0, tgt = 0, any = false;
   const names = [];
   mod.metrics.forEach(m => {
+    const t = getTarget(m.id);
+    if(t <= 0) return;
     const c = getCurrent(m.id);
     if(c !== null){ cur += c; any = true; }
-    tgt += getTarget(m.id);
+    tgt += t;
     names.push(m.name);
   });
   const pct = (tgt > 0 && any) ? (cur / tgt) * 100 : null;
@@ -4667,6 +4670,7 @@ function dirTagHTML(m){
 function metricCardHTML(mod, m){
   const cur    = getCurrent(m.id);
   const tgt    = getTarget(m.id);
+  const hasTarget = tgt > 0;
   const info   = pctInfo(m.id);
   const color  = info.pct === null ? mod.color : (info.over ? '#ff9f0a' : mod.color);
   const count  = Array.isArray(m.records) ? m.records.length : 0;
@@ -4680,7 +4684,7 @@ function metricCardHTML(mod, m){
         ${dirTagHTML(m)}
       </div>
       <div class="mc-head-right">
-        ${svgRingHTML(info.pct, mod.color, 46, 4.5, 11)}
+        ${hasTarget ? svgRingHTML(info.pct, mod.color, 46, 4.5, 11) : `<span class="dir-tag" title="未设置目标，仅做盘点记录">仅盘点</span>`}
       </div>
     </div>
     <div class="mc-stats-pair">
@@ -4700,7 +4704,7 @@ function metricCardHTML(mod, m){
       </label>
     </div>
     ${m.hint ? `<div class="mc-hint">${esc(m.hint)}</div>` : ''}
-    <div class="bar-wrap"><div class="bar" style="width:${info.barW}%;background:${color}"></div></div>
+    ${hasTarget ? `<div class="bar-wrap"><div class="bar" style="width:${info.barW}%;background:${color}"></div></div>` : '<div style="height:14px"></div>'}
     <div class="mc-foot">
       <div class="mc-btns">
         <button class="btn sm" data-act="add" data-id="${m.id}">＋ 记录</button>
@@ -4760,7 +4764,7 @@ function renderModuleView(mod){
     const a = assetSummary();
     const pctNum = a.pct === null ? null : Math.round(a.pct);
     const barW = a.pct === null ? 0 : Math.max(0, Math.min(100, a.pct));
-    const namesText = a.names.length ? a.names.join(' + ') : '各项资产';
+    const namesText = a.names.length ? a.names.join(' + ') : '未设定目标的资产项不计入';
     extra = `
       <div class="panel total-panel">
         <div class="tp-grid">
@@ -6034,6 +6038,10 @@ function switchToView(viewName, doScroll = true){
   try { localStorage.setItem(LAST_VIEW_KEY, viewName); } catch(e){}
   try { history.replaceState(null, '', '#' + viewName); } catch(e){}
   renderTabs();
+  const activeTab = document.querySelector('#tabs button.active');
+  if(activeTab && activeTab.scrollIntoView){
+    activeTab.scrollIntoView({ inline:'nearest', block:'nearest', behavior:'smooth' });
+  }
 
   if(!STATIC_THEMES[viewName]) ensureModuleSection(viewName);
 
@@ -6046,6 +6054,57 @@ function switchToView(viewName, doScroll = true){
   renderView(viewName);
   if(doScroll) window.scrollTo({ top:0, behavior:'smooth' });
 }
+
+(() => {
+  const mainEl = document.getElementById('mainWrap');
+  if(!mainEl) return;
+  let sx = 0, sy = 0, st = 0, ignore = false;
+
+  function hasHorizScroll(el){
+    let cur = el;
+    while(cur && cur !== mainEl){
+      if(cur.scrollWidth > cur.clientWidth + 4){
+        const ov = getComputedStyle(cur).overflowX;
+        if(ov === 'auto' || ov === 'scroll') return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  mainEl.addEventListener('touchstart', e => {
+    if(e.touches.length !== 1 || lockedScrollY !== null){ ignore = true; return; }
+    const tgt = e.target;
+    if(tgt.closest('.drag-handle, .tab-drag-dot, input, select, textarea') || hasHorizScroll(tgt)){
+      ignore = true;
+      return;
+    }
+    ignore = false;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    st = Date.now();
+  }, { passive: true });
+
+  mainEl.addEventListener('touchmove', e => {
+    if(e.touches.length > 1) ignore = true;
+  }, { passive: true });
+
+  mainEl.addEventListener('touchend', e => {
+    if(ignore || !e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    const dt = Date.now() - st;
+    if(dt > 650 || Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.6 || Math.abs(dy) >= 60) return;
+
+    const tabViews = ['overview', ...(db && db.modules ? db.modules.map(m => m.id) : []), 'review'];
+    const idx = tabViews.indexOf(currentView);
+    if(idx === -1) return;
+    const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+    if(nextIdx >= 0 && nextIdx < tabViews.length){
+      switchToView(tabViews[nextIdx]);
+    }
+  }, { passive: true });
+})();
 
 const tabsEl = document.getElementById('tabs');
 tabsEl.addEventListener('click', e => {
