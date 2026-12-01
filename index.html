@@ -1682,6 +1682,21 @@
     transition: opacity 0.2s, background 0.15s;
   }
   .todo-item:hover { background: var(--surface-2); }
+  .todo-item.dragging {
+    opacity: 0.78;
+    transform: scale(1.01);
+    box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.16);
+    background: var(--card, #fff);
+    z-index: 20;
+    position: relative;
+  }
+  .todo-drag {
+    width: 20px;
+    height: 22px;
+    font-size: 13px;
+    margin-left: -4px;
+    margin-right: -2px;
+  }
   .todo-item.done {
     opacity: 0.55;
     background: rgba(118, 118, 128, 0.08);
@@ -2061,7 +2076,11 @@
     background: var(--surface);
     border-radius: 12px;
     border-left: 4px solid var(--cc, #af52de);
+    cursor: pointer;
+    transition: background .15s, transform .12s;
   }
+  .cycle-card:hover { background: var(--surface-2, #ececef); }
+  .cycle-card:active { transform: scale(0.99); }
   .cycle-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
   .cycle-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .cycle-days {
@@ -3886,7 +3905,8 @@ function renderTodoHTML(todos, upcoming){
       ? `<span style="font-size:10.5px;font-weight:700;color:#d97706;background:rgba(255,159,10,0.14);padding:1px 6px;border-radius:99px;flex:none">顺延${carryDays}天</span>`
       : '';
     return `
-    <div class="todo-item ${td.done ? 'done' : ''}">
+    <div class="todo-item ${td.done ? 'done' : 'todo-pending'}" ${td.done ? '' : `data-sort-id="${esc(td.id)}"`}>
+      ${td.done ? '' : '<span class="drag-handle todo-drag" title="拖拽调整待办顺序">⋮⋮</span>'}
       <div class="todo-chk" data-todo-toggle="${esc(td.id)}">${td.done ? '✓' : ''}</div>
       <div class="todo-text">${esc(td.text)}</div>
       ${carryTag}
@@ -3922,6 +3942,18 @@ function bindTodoEvents(container, inputEl, addBtnEl){
   container.querySelectorAll('[data-todo-del]').forEach(el => {
     el.addEventListener('click', () => deleteTodoItem(el.dataset.todoDel));
   });
+  const todoListEl = container.querySelector('.todo-list');
+  if(todoListEl){
+    enablePointerSort(todoListEl, '.todo-item.todo-pending', '.todo-drag', (newIds) => {
+      const list = db.journal.todos || [];
+      const byId = new Map(list.map(t => [t.id, t]));
+      const idSet = new Set(newIds);
+      const reorderedPending = newIds.map(id => byId.get(id)).filter(Boolean);
+      const rest = list.filter(t => !idSet.has(t.id));
+      db.journal.todos = [...reorderedPending, ...rest];
+      saveDB();
+    });
+  }
 }
 
 function renderFloatTodoWidget(){
@@ -4155,7 +4187,7 @@ function renderJournalView(){
           return logs.map(ev => {
             const diff = -daysDiffFromToday(ev.date);
             const agoText = diff === 0 ? '就在今天' : (diff > 0 ? `已过 ${diff} 天` : `${-diff} 天后`);
-            return `<div class="cycle-card" style="--cc:${ev.color||'#af52de'}">
+            return `<div class="cycle-card" style="--cc:${ev.color||'#af52de'}" data-cycle-ev-id="${esc(ev.id)}" data-cycle-ev-date="${esc(ev.date)}" title="点击编辑或删除备忘">
               <div style="min-width:0">
                 <div class="cycle-name">${esc(ev.title)}</div>
                 <div class="cycle-meta">最近记录：${ev.date}${ev.note ? ' · ' + esc(ev.note) : ''}</div>
@@ -4237,8 +4269,15 @@ function renderJournalView(){
   });
 
   el.querySelector('#jAddCycleBtn').addEventListener('click', () => openCalEventModal(today, null, 'log'));
+  el.querySelectorAll('.cycle-card[data-cycle-ev-id]').forEach(card => {
+    card.addEventListener('click', e => {
+      if(e.target.closest('button[data-log-today]')) return;
+      openCalEventModal(card.dataset.cycleEvDate, card.dataset.cycleEvId, 'log');
+    });
+  });
   el.querySelectorAll('button[data-log-today]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
       db.journal.events.push({
         id: 'ev_' + uid(),
         title: btn.dataset.logToday,
