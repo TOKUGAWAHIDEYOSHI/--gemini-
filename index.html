@@ -34,7 +34,7 @@
     --radius-xs: 10px;
   }
 
-  html, body { height: 100%; }
+  html, body { height: 100%; overscroll-behavior-x: none; }
 
   body {
     margin: 0;
@@ -48,7 +48,7 @@
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overscroll-behavior-y: none;
+    overscroll-behavior: none;
   }
 
   ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -6104,6 +6104,40 @@ function switchToView(viewName, doScroll = true){
       switchToView(tabViews[nextIdx]);
     }
   }, { passive: true });
+
+  let accX = 0, lastWheelTs = 0, wheelCooldownUntil = 0;
+  window.addEventListener('wheel', e => {
+    if(lockedScrollY !== null || e.ctrlKey) return;
+    const tgt = e.target;
+    if(tgt && tgt.closest && tgt.closest('.tabs, .todo-float, .modal, input, select, textarea')) return;
+    if(tgt && hasHorizScroll(tgt)) return;
+
+    const tabViews = ['overview', ...(db && db.modules ? db.modules.map(m => m.id) : []), 'review'];
+    const idx = tabViews.indexOf(currentView);
+    if(idx === -1) return;
+
+    if(Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.35 && Math.abs(e.deltaX) >= 2){
+      e.preventDefault();
+      const now = Date.now();
+      if(now < wheelCooldownUntil){
+        accX = 0;
+        return;
+      }
+      if(now - lastWheelTs > 180 || (accX !== 0 && Math.sign(e.deltaX) !== Math.sign(accX))){
+        accX = 0;
+      }
+      lastWheelTs = now;
+      accX += e.deltaX;
+      if(Math.abs(accX) >= 48){
+        const nextIdx = accX > 0 ? idx + 1 : idx - 1;
+        accX = 0;
+        wheelCooldownUntil = now + 650;
+        if(nextIdx >= 0 && nextIdx < tabViews.length){
+          switchToView(tabViews[nextIdx]);
+        }
+      }
+    }
+  }, { passive: false });
 })();
 
 const tabsEl = document.getElementById('tabs');
