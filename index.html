@@ -2307,22 +2307,170 @@
     border-color: rgba(255, 159, 10, 0.35);
     color: #d97706;
   }
+
+  /* ---------- 白天 / 暗夜模式滑动开关 & 暗夜主题 ---------- */
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+  .theme-switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    padding: 0;
+    border-radius: 99px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: rgba(118, 118, 128, 0.18);
+    cursor: pointer;
+    flex: none;
+    transition: background-color 0.24s, border-color 0.24s;
+  }
+  .theme-switch:hover {
+    background: rgba(118, 118, 128, 0.26);
+  }
+  .theme-switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+    display: grid;
+    place-items: center;
+    color: #ff9f0a;
+    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.24s, color 0.24s;
+  }
+  .theme-switch-thumb svg { width: 12px; height: 12px; }
+  .theme-switch-thumb .icon-moon { display: none; }
+  [data-theme="dark"] .theme-switch {
+    background: #5856d6;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  [data-theme="dark"] .theme-switch:hover {
+    background: #6866e2;
+  }
+  [data-theme="dark"] .theme-switch-thumb {
+    transform: translateX(20px);
+    background: #1c1c1e;
+    color: #ffd60a;
+  }
+  [data-theme="dark"] .theme-switch-thumb .icon-sun { display: none; }
+  [data-theme="dark"] .theme-switch-thumb .icon-moon { display: block; }
+
+  [data-theme="dark"] {
+    --bg: #0c0c0f;
+    --card: #1c1c1e;
+    --surface: #2c2c2e;
+    --surface-2: #3a3a3c;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --text: #f5f5f7;
+    --text-secondary: #d1d1d6;
+    --muted: #98989d;
+    --muted-light: #6e6e73;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.28), 0 12px 32px -12px rgba(0, 0, 0, 0.42);
+    --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.36), 0 20px 44px -14px rgba(0, 0, 0, 0.52);
+  }
+  [data-theme="dark"] body {
+    background:
+      radial-gradient(960px 480px at 88% -8%, color-mix(in srgb, var(--theme) 12%, transparent), transparent 62%),
+      var(--bg);
+    color-scheme: dark;
+  }
+  [data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); }
+  [data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.34); }
+  [data-theme="dark"] .topbar { background: rgba(28, 28, 30, 0.86); }
+  [data-theme="dark"] .tabs,
+  [data-theme="dark"] .seg { background: rgba(118, 118, 128, 0.24); }
+  [data-theme="dark"] .tabs button.active,
+  [data-theme="dark"] .seg button.active { background: #3a3a3c; }
+  [data-theme="dark"] .util-btn { background: rgba(44, 44, 46, 0.9); color: var(--text-secondary); }
+  [data-theme="dark"] .util-btn:hover { background: #3a3a3c; color: var(--text); }
+  [data-theme="dark"] .util-btn.active { background: #f5f5f7; color: #1d1d1f; border-color: #f5f5f7; }
+  [data-theme="dark"] .update-badge { background: rgba(28, 28, 30, 0.92); }
+  [data-theme="dark"] .update-badge.stale { background: rgba(255, 59, 48, 0.14); color: #ff6961; }
+  [data-theme="dark"] .momentum-card { background: linear-gradient(145deg, #1c1c1e 0%, #222227 100%); }
+  [data-theme="dark"] .m-pill { background: rgba(44, 44, 46, 0.9); }
+  [data-theme="dark"] .pixel-stage-tag { background: rgba(28, 28, 30, 0.9); color: var(--text); }
+  [data-theme="dark"] select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' stroke='%23aeaeb2' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  [data-theme="dark"] select:focus,
+  [data-theme="dark"] input:focus,
+  [data-theme="dark"] textarea:focus { background-color: #3a3a3c; }
+  [data-theme="dark"] input.mc-tgt-input { background: rgba(255, 255, 255, 0.08); }
+  [data-theme="dark"] input.mc-tgt-input:hover,
+  [data-theme="dark"] input.mc-tgt-input:focus { background: rgba(255, 255, 255, 0.14); }
+  [data-theme="dark"] .records-toolbar input,
+  [data-theme="dark"] .records-toolbar select,
+  [data-theme="dark"] .mrow input,
+  [data-theme="dark"] .mrow select { background-color: #1c1c1e; }
+  [data-theme="dark"] .total-panel {
+    background: linear-gradient(135deg, #271f13 0%, #1e1810 100%);
+    border-color: rgba(255, 159, 10, 0.28);
+  }
+  [data-theme="dark"] .tp-label { color: #ffb340; }
+  [data-theme="dark"] .tp-value { color: #ff9f0a; }
+  [data-theme="dark"] .tp-value.target { color: #ffd08a; }
+  [data-theme="dark"] .tp-value.gap { color: #d4943a; }
+  [data-theme="dark"] .tp-sub { color: #ffb340; background: rgba(255, 159, 10, 0.16); }
+  [data-theme="dark"] .subgroup-title { background: rgba(28, 28, 30, 0.88); }
+  [data-theme="dark"] .review-item.selected,
+  [data-theme="dark"] .cal-cell.selected,
+  [data-theme="dark"] .cal-cell.drag-over { background: #2c2c2e; }
+  [data-theme="dark"] .cg-status-seg button.active.completed,
+  [data-theme="dark"] .cg-status-seg button.active.ended { background: #3a3a3c; }
+  [data-theme="dark"] .todo-float { background: rgba(28, 28, 30, 0.96); }
+  [data-theme="dark"] .tf-head { background: rgba(44, 44, 46, 0.72); }
+  [data-theme="dark"] .todo-float.collapsed .tf-head { background: #2c2c2e; color: #f5f5f7; }
+  [data-theme="dark"] .todo-chk { background: #1c1c1e; }
+  [data-theme="dark"] .cal-todo-pill { background: rgba(255, 255, 255, 0.08); }
+  [data-theme="dark"] .cal-ev-pill.log-kind { background: rgba(175, 82, 222, 0.22) !important; color: #d8b4fe; }
+  [data-theme="dark"] .cycle-days { color: #d8b4fe; background: rgba(175, 82, 222, 0.2); }
+  [data-theme="dark"] .cycle-log-btn { background: #2c2c2e; color: #d8b4fe; border-color: rgba(175, 82, 222, 0.42); }
+  [data-theme="dark"] .journal-search-inp { background: rgba(28, 28, 30, 0.85) !important; }
+  [data-theme="dark"] .swatch.active { box-shadow: 0 0 0 2px #1c1c1e inset; }
+  [data-theme="dark"] .todo-edit-inp { background: #1c1c1e !important; color: var(--text); }
+  @media (max-width: 760px) {
+    [data-theme="dark"] body { background: var(--bg); }
+    [data-theme="dark"] .topbar { background: rgba(28, 28, 30, 0.97); }
+    [data-theme="dark"] .todo-float { background: rgba(28, 28, 30, 0.98); }
+  }
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 36 36" fill="none">
-          <circle cx="18" cy="18" r="14" stroke="#2e2e34" stroke-width="2.2"/>
-          <path d="M18 4 A14 14 0 1 1 4 18" stroke="#6e6e78" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M12.5 23.5L23.5 12.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M14.5 12.5H23.5V21.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+    <div class="brand-group">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="14" stroke="#2e2e34" stroke-width="2.2"/>
+            <path d="M18 4 A14 14 0 1 1 4 18" stroke="#6e6e78" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12.5 23.5L23.5 12.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14.5 12.5H23.5V21.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>ASCEND<span>.</span></div>
       </div>
-      <div>ASCEND<span>.</span></div>
+      <button type="button" class="theme-switch" id="toggleThemeBtn" role="switch" aria-checked="false" title="切换暗夜/白天模式" aria-label="切换暗夜或白天模式">
+        <span class="theme-switch-thumb">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </span>
+      </button>
     </div>
 
     <nav class="tabs" id="tabs"></nav>
@@ -2348,13 +2496,13 @@
   <section id="view-data" class="view"></section>
 </main>
 
-<!-- 日历事项弹窗（支持新增/编辑/删除，区分日程与周期生活记录） -->
+<!-- 日历事项弹窗（支持新增/编辑/删除，区分日程与周期/生活备忘） -->
 <div class="modal" id="calEventModal" hidden>
   <div class="modal-box">
     <h3 id="ceModalTitle">📅 添加日历事项</h3>
     <div class="cg-status-seg" id="ceKindSeg">
       <button type="button" data-kind="schedule" class="completed active">📅 日程 / 临近事项</button>
-      <button type="button" data-kind="log" class="ended">🔄 周期 / 生活记录</button>
+      <button type="button" data-kind="log" class="ended">🔄 周期/生活备忘</button>
     </div>
     <label class="field"><span>事项名称</span><input type="text" id="ceTitle" placeholder="例如：体检、例假、洗猫砂盆..." /></label>
     <label class="field"><span>日期</span><input type="date" id="ceDate" /></label>
@@ -3316,6 +3464,7 @@ function niceMax(v){
 }
 
 function drawBars(cv, labels, values, color){
+  const isDark = document.documentElement.dataset.theme === 'dark';
   const { ctx, w, h } = prepCanvas(cv);
   const padL = 48, padR = 16, padT = 26, padB = 34;
   const pw = Math.max(10, w - padL - padR);
@@ -3324,7 +3473,7 @@ function drawBars(cv, labels, values, color){
   const yMax = niceMax(maxV);
   const n = values.length;
   const fontStack = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif';
-  const trendColor = darken(color, 0.34);
+  const trendColor = isDark ? color : darken(color, 0.34);
 
   ctx.font = `500 11px ${fontStack}`;
   for(let i = 0; i <= 4; i++){
@@ -3334,12 +3483,14 @@ function drawBars(cv, labels, values, color){
     if(i < 4) ctx.setLineDash([3, 4]);
     ctx.moveTo(padL, y);
     ctx.lineTo(padL + pw, y);
-    ctx.strokeStyle = i < 4 ? 'rgba(0, 0, 0, 0.06)' : 'rgba(0, 0, 0, 0.14)';
+    ctx.strokeStyle = i < 4
+      ? (isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)')
+      : (isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(0, 0, 0, 0.14)');
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = '#86868b';
+    ctx.fillStyle = isDark ? '#98989d' : '#86868b';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillText(fmtAxis(yMax * (1 - i/4)), padL - 10, y);
@@ -3378,7 +3529,7 @@ function drawBars(cv, labels, values, color){
         ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.fillText(txt, x + bw/2, y + 7);
       } else if(bh > 0){
-        ctx.fillStyle = '#424245';
+        ctx.fillStyle = isDark ? '#e5e5ea' : '#424245';
         ctx.font = `600 ${valueFontSize}px ${fontStack}`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
         ctx.fillText(txt, x + bw/2, y - 4);
@@ -3386,7 +3537,7 @@ function drawBars(cv, labels, values, color){
     }
 
     if(i % xStep === 0){
-      ctx.fillStyle = '#86868b';
+      ctx.fillStyle = isDark ? '#98989d' : '#86868b';
       ctx.font = `500 10.5px ${fontStack}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       ctx.fillText(labels[i], padL + slot * i + slot/2, padT + ph + 10);
@@ -3424,7 +3575,7 @@ function drawBars(cv, labels, values, color){
     pts.forEach(p => {
       ctx.beginPath();
       ctx.arc(p.x, p.y, dotR + 1.6, 0, Math.PI*2);
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = isDark ? '#1c1c1e' : '#ffffff';
       ctx.fill();
       ctx.beginPath();
       ctx.arc(p.x, p.y, dotR, 0, Math.PI*2);
@@ -3985,7 +4136,7 @@ function openDayEventsModal(ds){
     <div class="up-item" style="--uc:${ev.color||'#007aff'};margin-bottom:8px;cursor:pointer" data-edit-ev="${esc(ev.id)}">
       <div>
         <div class="up-title">${ev.kind === 'log' ? '🔄 ' : ''}${esc(ev.title)}</div>
-        <div class="up-date">${ev.kind === 'log' ? '周期/生活记录' : '日程'}${ev.time ? ' · ' + ev.time : ''}${ev.note ? ' · ' + esc(ev.note) : ''}</div>
+        <div class="up-date">${ev.kind === 'log' ? '周期/生活备忘' : '日程'}${ev.time ? ' · ' + ev.time : ''}${ev.note ? ' · ' + esc(ev.note) : ''}</div>
       </div>
       <span class="muted small">点击编辑 ›</span>
     </div>
@@ -4244,7 +4395,7 @@ function renderJournalSearchResults(){
       let status = '';
       if(ev.kind === 'log'){
         const ago = -diff;
-        status = ago === 0 ? '🔄 周期记录 · 今天' : (ago > 0 ? `🔄 周期记录 · ${ago}天前` : `🔄 周期记录 · ${-ago}天后`);
+        status = ago === 0 ? '🔄 周期/生活备忘 · 今天' : (ago > 0 ? `🔄 周期/生活备忘 · ${ago}天前` : `🔄 周期/生活备忘 · ${-ago}天后`);
       } else if(diff === 0){
         status = '⏳ 日程 · 今天';
       } else if(diff > 0 && diff <= 15){
@@ -4412,13 +4563,13 @@ function renderJournalView(){
 
     <div class="panel" style="margin-bottom:22px">
       <div class="panel-head">
-        <h3>🔄 周期与生活备忘</h3>
+        <h3>🔄 周期/生活备忘</h3>
         <button type="button" class="btn sm" id="jAddCycleBtn">＋ 添加</button>
       </div>
       <div class="cycle-list">
         ${(() => {
           const logs = getCycleLogsSummary();
-          if(!logs.length) return '<div class="empty" style="grid-column:1/-1;padding:10px">暂无周期备忘（如例假、洗猫砂盆、换滤芯等），点击「＋ 添加」或在日历中记为“周期/生活记录”</div>';
+          if(!logs.length) return '<div class="empty" style="grid-column:1/-1;padding:10px">暂无周期/生活备忘（如例假、洗猫砂盆、换滤芯等），点击「＋ 添加」或在日历中记为“周期/生活备忘”</div>';
           return logs.map(ev => {
             const diff = -daysDiffFromToday(ev.date);
             const agoText = diff === 0 ? '就在今天' : (diff > 0 ? `已过 ${diff} 天` : `${-diff} 天后`);
@@ -6648,6 +6799,35 @@ const hashView = (location.hash || '').replace(/^#/, '');
 let savedView = '';
 try { savedView = localStorage.getItem(LAST_VIEW_KEY) || ''; } catch(e){}
 const reqView = hashView || savedView || 'overview';
+
+const THEME_KEY = 'ascend_theme_v1';
+function applyThemeMode(mode){
+  const isDark = mode === 'dark';
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if(metaTheme) metaTheme.setAttribute('content', isDark ? '#0c0c0f' : '#007AFF');
+  const btn = document.getElementById('toggleThemeBtn');
+  if(btn){
+    btn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+    btn.title = isDark ? '切换为白天模式' : '切换为暗夜模式';
+    btn.setAttribute('aria-label', btn.title);
+  }
+}
+(() => {
+  let saved = 'light';
+  try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch(e){}
+  applyThemeMode(saved);
+  const btn = document.getElementById('toggleThemeBtn');
+  if(btn){
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyThemeMode(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch(e){}
+      if(currentView === 'overview') drawMainChart();
+      else if(currentView === 'review') drawReviewGoalChart();
+    });
+  }
+})();
 
 let _isColdBoot = true;
 function bootApp(){
