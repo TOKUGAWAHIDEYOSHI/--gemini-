@@ -42,7 +42,6 @@
       radial-gradient(960px 480px at 88% -8%, color-mix(in srgb, var(--theme) 8%, transparent), transparent 62%),
       radial-gradient(780px 420px at 8% 0%, rgba(0, 122, 255, 0.05), transparent 58%),
       var(--bg);
-    background-attachment: fixed;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     font-size: 14px;
@@ -62,9 +61,9 @@
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(245, 245, 247, 0.8);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    background: rgba(245, 245, 247, 0.85);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
     border-bottom: 1px solid var(--line);
   }
   .topbar-inner {
@@ -120,7 +119,7 @@
     font-size: 13px;
     font-weight: 600;
     font-family: inherit;
-    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.18s, background-color 0.18s, color 0.18s, box-shadow 0.18s;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -149,7 +148,6 @@
   }
   .tab-drag-dot:active { cursor: grabbing; }
 
-  /* 右侧独立工具区（与主导航视图区视觉分离） */
   .top-actions {
     display: flex;
     align-items: center;
@@ -170,7 +168,7 @@
     align-items: center;
     gap: 5px;
     white-space: nowrap;
-    transition: all 0.18s;
+    transition: background-color 0.18s, color 0.18s, border-color 0.18s;
   }
   .util-btn:hover {
     background: #ffffff;
@@ -191,7 +189,6 @@
   .view { display: none; }
   .view.active {
     display: block;
-    animation: fadeUp 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(10px); }
@@ -317,7 +314,7 @@
     font-size: 13px;
     font-weight: 600;
     font-family: inherit;
-    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.18s, filter 0.18s, box-shadow 0.18s, background-color 0.18s;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
@@ -368,7 +365,7 @@
     font-weight: 500;
     outline: none;
     font-family: inherit;
-    transition: all 0.18s;
+    transition: background-color 0.18s, border-color 0.18s, box-shadow 0.18s;
     max-width: 100%;
   }
   select:hover, input:hover { background: var(--surface-2); }
@@ -390,7 +387,7 @@
     outline: none;
     color: var(--text);
     line-height: 1.55;
-    transition: all 0.18s;
+    transition: background-color 0.18s, border-color 0.18s, box-shadow 0.18s;
   }
 
   .seg {
@@ -411,7 +408,7 @@
     font-size: 12.5px;
     font-weight: 600;
     font-family: inherit;
-    transition: all 0.18s;
+    transition: background-color 0.18s, color 0.18s, box-shadow 0.18s;
   }
   .seg button:hover { color: var(--text); }
   .seg button.active {
@@ -661,7 +658,7 @@
     font-size: 14px;
     letter-spacing: -1px;
     flex: none;
-    transition: background 0.15s, color 0.15s;
+    transition: background-color 0.15s, color 0.15s;
   }
   .drag-handle:hover { background: var(--surface); color: var(--text); }
   .drag-handle:active { cursor: grabbing; }
@@ -676,7 +673,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    transition: background 0.18s;
+    transition: background-color 0.18s;
   }
   .mp-card:hover .mp-jump {
     background: color-mix(in srgb, var(--mc) 18%, transparent);
@@ -1030,7 +1027,7 @@
     margin-bottom: 10px;
     cursor: pointer;
     border: 1px solid transparent;
-    transition: background 0.15s, border-color 0.15s;
+    transition: background-color 0.15s, border-color 0.15s;
   }
   .review-item:hover { background: var(--surface-2); }
   .review-item.selected {
@@ -1356,6 +1353,8 @@
     .hero-bento { grid-template-columns: 1fr; }
   }
   @media (max-width: 760px) {
+    .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(245, 245, 247, 0.97); }
+    .todo-float { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.98); }
     main { padding: 18px 14px calc(90px + env(safe-area-inset-bottom)); }
     .topbar-inner { padding: 10px 14px; gap: 10px; }
     .brand { font-size: 16px; }
@@ -1506,7 +1505,6 @@
   }
   .archived-row:last-child { margin-bottom: 0; }
 
-
   .review-status-badge {
     font-size: 11px;
     font-weight: 700;
@@ -1540,7 +1538,7 @@
     color: var(--text-secondary);
     cursor: pointer;
     font-family: inherit;
-    transition: all 0.18s;
+    transition: background-color 0.18s, color 0.18s, box-shadow 0.18s;
   }
   .cg-status-seg button.active.completed {
     background: #ffffff;
@@ -1553,14 +1551,12 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.08);
   }
 
-
   .review-items-scroll.scrollable {
     max-height: 540px;
     overflow-y: auto;
     padding-right: 6px;
     -webkit-overflow-scrolling: touch;
   }
-
 
   .view-kicker {
     font-size: 11px;
@@ -1580,12 +1576,8 @@
     border-radius: 50%;
     background: var(--theme);
   }
-  .overview-block {
-    margin-bottom: 24px;
-  }
-  .overview-block .panel {
-    margin-bottom: 0;
-  }
+  .overview-block { margin-bottom: 24px; }
+  .overview-block .panel { margin-bottom: 0; }
   .kpi::before {
     content: '';
     position: absolute;
@@ -1629,7 +1621,6 @@
     padding: 2px 9px;
     border-radius: 99px;
   }
-
 
   /* ---------- 行动手帐 (Journal) 页面 ---------- */
   .journal-grid {
@@ -1693,7 +1684,7 @@
     padding: 9px 12px;
     background: var(--surface);
     border-radius: 11px;
-    transition: opacity 0.2s, background 0.15s;
+    transition: opacity 0.2s, background-color 0.15s;
   }
   .todo-item:hover { background: var(--surface-2); }
   .todo-item.dragging {
@@ -1727,7 +1718,7 @@
     flex: none;
     font-size: 12px;
     color: #fff;
-    transition: all 0.15s;
+    transition: background-color 0.15s, border-color 0.15s;
   }
   .todo-item.done .todo-chk {
     background: var(--muted);
@@ -1784,9 +1775,7 @@
   .todo-ref-item:last-child { margin-bottom: 0; }
 
   /* ---------- Apple 风格日历 ---------- */
-  .cal-wrap {
-    display: block;
-  }
+  .cal-wrap { display: block; }
   .cal-nav {
     display: flex;
     align-items: center;
@@ -1825,7 +1814,7 @@
     display: flex;
     flex-direction: column;
     gap: 3px;
-    transition: all 0.15s;
+    transition: background-color 0.15s, border-color 0.15s;
     overflow: hidden;
   }
   .cal-cell:hover { background: var(--surface-2); }
@@ -1851,10 +1840,7 @@
     place-items: center;
     font-variant-numeric: tabular-nums;
   }
-  .cal-cell.today .cal-num {
-    background: #ff3b30;
-    color: #ffffff;
-  }
+  .cal-cell.today .cal-num { background: #ff3b30; color: #ffffff; }
   .cal-hol {
     font-size: 9.5px;
     font-weight: 700;
@@ -1881,12 +1867,7 @@
     justify-content: space-between;
     gap: 4px;
   }
-  .cal-ev-del {
-    opacity: 0.75;
-    font-size: 10px;
-    cursor: pointer;
-    flex: none;
-  }
+  .cal-ev-del { opacity: 0.75; font-size: 10px; cursor: pointer; flex: none; }
   .cal-ev-del:hover { opacity: 1; }
   .cal-todo-pill {
     font-size: 10px;
@@ -1924,15 +1905,15 @@
     bottom: calc(22px + env(safe-area-inset-bottom));
     z-index: 80;
     width: min(330px, calc(100vw - 28px));
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
     border: 1px solid var(--line-strong);
     border-radius: 20px;
     box-shadow: 0 18px 48px -12px rgba(0, 0, 0, 0.22);
     overflow: hidden;
     overscroll-behavior: contain;
-    transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.2s, opacity 0.2s, border-radius 0.2s;
   }
   .todo-float.collapsed {
     width: auto;
@@ -1991,7 +1972,6 @@
     .todo-float { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
   }
 
-
   .journal-icon-btn {
     width: 34px;
     height: 34px;
@@ -2004,7 +1984,7 @@
     cursor: pointer;
     padding: 0;
     flex: none;
-    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.18s, background-color 0.18s, box-shadow 0.18s;
   }
   .journal-icon-btn:hover {
     background: rgba(255, 45, 85, 0.16);
@@ -2050,7 +2030,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-
   .cal-cell.drag-over {
     background: color-mix(in srgb, var(--theme) 12%, #ffffff);
     border-color: var(--theme);
@@ -2094,7 +2073,7 @@
     border-radius: 12px;
     border-left: 4px solid var(--cc, #af52de);
     cursor: pointer;
-    transition: background .15s, transform .12s;
+    transition: background-color .15s, transform .12s;
   }
   .cycle-card:hover { background: var(--surface-2, #ececef); }
   .cycle-card:active { transform: scale(0.99); }
@@ -2110,10 +2089,7 @@
     white-space: nowrap;
   }
 
-
-  .journal-search-wrap {
-    margin-bottom: 14px;
-  }
+  .journal-search-wrap { margin-bottom: 14px; }
   .journal-search-inp {
     width: 100%;
     background: rgba(255, 255, 255, 0.72) !important;
@@ -2157,7 +2133,6 @@
   }
   .jsr-row:last-child { border-bottom: 0; }
 
-
   .cycle-log-btn {
     background: #ffffff;
     color: #7e22ce;
@@ -2169,7 +2144,7 @@
     font-family: inherit;
     cursor: pointer;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-    transition: all 0.16s;
+    transition: background-color 0.16s, color 0.16s, border-color 0.16s, transform 0.16s;
     white-space: nowrap;
   }
   .cycle-log-btn:hover {
@@ -2179,7 +2154,6 @@
     transform: translateY(-1px);
   }
   .cycle-log-btn:active { transform: scale(0.96); }
-
 
   .eye-btn {
     border: 1px solid var(--line);
@@ -2194,7 +2168,7 @@
     font-size: 13px;
     padding: 0;
     flex: none;
-    transition: all 0.16s;
+    transition: background-color 0.16s, color 0.16s;
   }
   .eye-btn:hover {
     background: var(--surface-2);
@@ -2205,7 +2179,6 @@
     border-color: rgba(255, 159, 10, 0.35);
     color: #d97706;
   }
-
 </style>
 </head>
 <body>
@@ -2246,7 +2219,6 @@
   <section id="view-journal" class="view"></section>
   <section id="view-data" class="view"></section>
 </main>
-
 
 <!-- 日历事项弹窗（支持新增/编辑/删除，区分日程与周期生活记录） -->
 <div class="modal" id="calEventModal" hidden>
@@ -2411,7 +2383,6 @@
   </div>
 </div>
 <div class="toast-wrap" id="toastWrap"></div>
-
 <script>
 function showToast(msg, ms = 2600){
   const wrap = document.getElementById('toastWrap');
@@ -2528,7 +2499,35 @@ function DEFAULT_MODULES(){
 
 const STORE_KEY  = 'personal_assessment_db_v2';
 const STORE_KEY1 = 'personal_assessment_db_v1';
+const QUICK_TODO_KEY = 'ascend_quick_todo_v1';
+const LAST_VIEW_KEY = 'ascend_last_view_v1';
 const STALE_DAYS = 7;
+
+function todayDateStr(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function dateStrOf(d){
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function daysDiffFromToday(ds){
+  const t0 = new Date(todayDateStr() + 'T00:00:00').getTime();
+  const t1 = new Date(ds + 'T00:00:00').getTime();
+  return Math.round((t1 - t0) / 86400000);
+}
+function countdownBadge(ds){
+  const diff = daysDiffFromToday(ds);
+  if(diff === 0) return { text: '今天', cls: 'today' };
+  if(diff === 1) return { text: '明天', cls: 'soon' };
+  if(diff <= 3)  return { text: `还有 ${diff} 天`, cls: 'soon' };
+  return { text: `还有 ${diff} 天`, cls: '' };
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
 function normalizeDB(d){
   if(!d.modules) d.modules = DEFAULT_MODULES();
@@ -2609,7 +2608,7 @@ function loadDB(){
   return normalizeDB({ v:2, modules: DEFAULT_MODULES(), completedGoals: [] });
 }
 
-let db = loadDB();
+let db = null;
 let _recCache = new Map();
 let _modProgCache = new Map();
 let _lastTsCache = undefined;
@@ -2681,13 +2680,9 @@ function getProgress(id){
   }
 
   const dir = f.m.direction || 'higher';
-  if(dir === 'higher'){
-    return cur / tgt;
-  }
+  if(dir === 'higher') return cur / tgt;
   if(cur <= 0) return 1;
-  if(cur <= tgt){
-    return 1 + (tgt - cur) / tgt;
-  }
+  if(cur <= tgt) return 1 + (tgt - cur) / tgt;
   return tgt / cur;
 }
 
@@ -2785,10 +2780,6 @@ function relTime(ts){
 function toLocalInput(d){
   const p = n => String(n).padStart(2,'0');
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-function esc(s){
-  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
-    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 function svgRingHTML(pct, color, size = 48, stroke = 4.5, fontSize = 11.5){
@@ -3133,7 +3124,7 @@ function startPixelHero(avgPct){
 }
 
 function prepCanvas(cv){
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const rect = cv.getBoundingClientRect();
   const w = Math.max(1, Math.round(rect.width));
   const h = Math.max(1, Math.round(rect.height));
@@ -3267,7 +3258,6 @@ function drawBars(cv, labels, values, color){
       y: padT + ph - (v / yMax) * ph
     }));
 
-    // 趋势线下方柔和渐变填充
     ctx.save();
     ctx.beginPath();
     pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
@@ -3464,12 +3454,9 @@ function rerender(){
   }
 }
 
-/* =========================================================
-   顶栏分段导航（仅核心视图）+ 右侧独立工具按钮
-   ========================================================= */
 function renderTabs(){
   const tabsEl = document.getElementById('tabs');
-  if(!tabsEl) return;
+  if(!tabsEl || !db) return;
 
   const modTabs = db.modules.map(mod => `
     <button data-view="${esc(mod.id)}" data-sort-id="${esc(mod.id)}" class="mod-tab ${currentView === mod.id ? 'active' : ''}" style="--tc:${mod.color}">
@@ -3573,7 +3560,7 @@ function momentumCopy(mom){
 }
 
 function moduleProgressCard(mod){
-  const items = mod.metrics;
+  const items = mod.metrics.filter(m => Number(m.target) > 0);
   const mp = moduleProgress(mod);
   const avgPct = mp ? mp.pct : null;
 
@@ -3588,7 +3575,7 @@ function moduleProgressCard(mod){
       <div class="bar-wrap"><div class="bar" style="width:${info.barW}%;background:${color}"></div></div>
       <span class="mp-pct" style="color:${color}">${pctText}</span>
     </div>`;
-  }).join('') : `<div class="empty">暂无进行中指标，点击前往添加</div>`;
+  }).join('') : `<div class="empty">${mod.metrics.length ? '当前仅做记录盘点（未设置目标的项目不在总览显示进度）' : '暂无进行中指标，点击前往添加'}</div>`;
 
   return `<div class="mp-card" style="--mc:${mod.color}" data-sort-id="${esc(mod.id)}" data-jump="${esc(mod.id)}" role="button" tabindex="0" title="前往 ${esc(mod.name)} 页面">
     <div class="mp-head">
@@ -3633,50 +3620,22 @@ function ensureChartMetric(){
   }
 }
 
-
-/* =========================================================
-   手帐（临近事项 + 今日待办 + Apple 风格日历 & .ics 联动）
-   ========================================================= */
 const CN_HOLIDAYS = {
   '01-01':'元旦', '02-14':'情人节', '03-08':'妇女节', '04-04':'清明', '04-05':'清明',
   '05-01':'劳动节', '05-04':'青年节', '06-01':'儿童节', '10-01':'国庆节', '10-02':'国庆', '10-03':'国庆', '12-25':'圣诞',
-  // 2025-2027 主要农历传统节日公历对照
   '2025-01-28':'除夕', '2025-01-29':'春节', '2025-02-12':'元宵', '2025-05-31':'端午', '2025-10-06':'中秋',
   '2026-02-16':'除夕', '2026-02-17':'春节', '2026-03-03':'元宵', '2026-06-19':'端午', '2026-09-25':'中秋',
   '2027-02-05':'除夕', '2027-02-06':'春节', '2027-02-20':'元宵', '2027-06-09':'端午', '2027-09-15':'中秋'
 };
-
-function todayDateStr(){
-  const d = new Date();
-  const p = n => String(n).padStart(2,'0');
-  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
-}
-function dateStrOf(d){
-  const p = n => String(n).padStart(2,'0');
-  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
-}
 function holidayLabel(ds){
   if(CN_HOLIDAYS[ds]) return CN_HOLIDAYS[ds];
   const md = ds.slice(5);
   return CN_HOLIDAYS[md] || '';
 }
-function daysDiffFromToday(ds){
-  const t0 = new Date(todayDateStr() + 'T00:00:00').getTime();
-  const t1 = new Date(ds + 'T00:00:00').getTime();
-  return Math.round((t1 - t0) / 86400000);
-}
-function countdownBadge(ds){
-  const diff = daysDiffFromToday(ds);
-  if(diff === 0) return { text: '今天', cls: 'today' };
-  if(diff === 1) return { text: '明天', cls: 'soon' };
-  if(diff <= 3)  return { text: `还有 ${diff} 天`, cls: 'soon' };
-  return { text: `还有 ${diff} 天`, cls: '' };
-}
 
 function getSortedTodos(){
   const today = todayDateStr();
-  const list = (db.journal && db.journal.todos) ? db.journal.todos : [];
-  // 今日待办：包含所有未完成的待办（跨天自动延续）+ 今日当天勾选完成的待办
+  const list = (db && db.journal && db.journal.todos) ? db.journal.todos : [];
   const active = list.filter(td => {
     if(!td.done) return true;
     const cDate = td.completedDate || (td.createdAt ? td.createdAt.slice(0, 10) : '');
@@ -3685,7 +3644,7 @@ function getSortedTodos(){
   return active.sort((a, b) => Number(!!a.done) - Number(!!b.done));
 }
 function getUpcomingEvents(){
-  const list = (db.journal && db.journal.events) ? db.journal.events : [];
+  const list = (db && db.journal && db.journal.events) ? db.journal.events : [];
   return list.filter(ev => {
     if((ev.kind || 'schedule') !== 'schedule' || !ev.date) return false;
     const diff = daysDiffFromToday(ev.date);
@@ -3693,8 +3652,7 @@ function getUpcomingEvents(){
   }).slice().sort((a,b) => a.date.localeCompare(b.date));
 }
 function getCycleLogsSummary(){
-  // 按名称汇总「周期 / 生活记录」，取最近一次发生的日期并计算距今天数
-  const list = (db.journal && db.journal.events) ? db.journal.events : [];
+  const list = (db && db.journal && db.journal.events) ? db.journal.events : [];
   const logs = list.filter(ev => ev.kind === 'log' && ev.date);
   const byTitle = new Map();
   logs.forEach(ev => {
@@ -3708,7 +3666,7 @@ function getCycleLogsSummary(){
 }
 
 let calYear = new Date().getFullYear();
-let calMonth = new Date().getMonth(); // 0-11
+let calMonth = new Date().getMonth();
 let calSelectedDate = todayDateStr();
 let lastCalTapDate = null;
 let lastCalTapTime = 0;
@@ -3717,6 +3675,7 @@ let editingCalEventId = null;
 let selectedCeKind = 'schedule';
 let todoFloatExpanded = true;
 let assetNumbersVisible = false;
+let _lastFloatTodoSig = '';
 function fmtAssetMasked(val, unit, scale){
   if(!assetNumbersVisible) return '••••••';
   return fmtVal(val, unit, scale);
@@ -3728,7 +3687,14 @@ let journalSearchQuery = '';
 let exportStartDate = '';
 let exportEndDate = '';
 
+function ensureDBLoaded(){
+  if(!db){
+    db = loadDB();
+  }
+}
+
 function addTodoItem(text){
+  ensureDBLoaded();
   const t = (text || '').trim();
   if(!t) return;
   const today = todayDateStr();
@@ -3740,23 +3706,28 @@ function addTodoItem(text){
     createdDate: today,
     completedDate: ''
   });
+  _lastFloatTodoSig = '';
   saveDB();
-  renderFloatTodoWidget();
+  renderFloatTodoWidget(true);
   if(currentView === 'journal') renderJournalView();
 }
 function toggleTodoItem(id){
+  ensureDBLoaded();
   const td = (db.journal.todos || []).find(x => x.id === id);
   if(!td) return;
   td.done = !td.done;
   td.completedDate = td.done ? todayDateStr() : '';
+  _lastFloatTodoSig = '';
   saveDB();
-  renderFloatTodoWidget();
+  renderFloatTodoWidget(true);
   if(currentView === 'journal') renderJournalView();
 }
 function deleteTodoItem(id){
+  ensureDBLoaded();
   db.journal.todos = (db.journal.todos || []).filter(x => x.id !== id);
+  _lastFloatTodoSig = '';
   saveDB();
-  renderFloatTodoWidget();
+  renderFloatTodoWidget(true);
   if(currentView === 'journal') renderJournalView();
 }
 
@@ -3835,9 +3806,10 @@ function saveCalEvent(){
     showToast('已添加到日历 📅');
   }
   calSelectedDate = date;
+  _lastFloatTodoSig = '';
   saveDB();
   closeCalEventModal();
-  renderFloatTodoWidget();
+  renderFloatTodoWidget(true);
   if(currentView === 'journal') renderJournalView();
   if(!document.getElementById('dayEventsModal').hidden) openDayEventsModal(date);
 }
@@ -3943,6 +3915,7 @@ function importICSFile(e){
         }
       }
     });
+    _lastFloatTodoSig = '';
     saveDB();
     if(currentView === 'journal') renderJournalView();
     showToast(added ? `已从 Apple 日历导入 ${added} 条事项 ✅` : '未发现可导入的新事项');
@@ -3999,21 +3972,22 @@ function bindTodoEvents(container, inputEl, addBtnEl){
   const todoListEl = container.querySelector('.todo-list');
   if(todoListEl){
     enablePointerSort(todoListEl, '.todo-item.todo-pending', '.todo-drag', (newIds) => {
+      ensureDBLoaded();
       const list = db.journal.todos || [];
       const byId = new Map(list.map(t => [t.id, t]));
       const idSet = new Set(newIds);
       const reorderedPending = newIds.map(id => byId.get(id)).filter(Boolean);
       const rest = list.filter(t => !idSet.has(t.id));
       db.journal.todos = [...reorderedPending, ...rest];
+      _lastFloatTodoSig = '';
       saveDB();
     });
   }
 }
 
-function renderFloatTodoWidget(){
+function renderFloatTodoWidget(force = false, overrideData = null){
   const box = document.getElementById('todoFloatWidget');
   if(!box) return;
-  // 仅在 Ascend 主首页（总览）显示浮窗
   if(currentView !== 'overview'){
     box.hidden = true;
     return;
@@ -4021,10 +3995,13 @@ function renderFloatTodoWidget(){
   box.hidden = false;
   box.classList.toggle('collapsed', !todoFloatExpanded);
 
-  const todos = getSortedTodos();
-  const doneCnt = todos.filter(t => t.done).length;
-  const upcoming = getUpcomingEvents();
+  const todos = overrideData ? overrideData.todos : getSortedTodos();
+  const upcoming = overrideData ? overrideData.upcoming : getUpcomingEvents();
+  const sig = (todoFloatExpanded ? '1' : '0') + '|' + JSON.stringify(todos) + '|' + JSON.stringify(upcoming.slice(0, 4));
+  if(!force && sig === _lastFloatTodoSig) return;
+  _lastFloatTodoSig = sig;
 
+  const doneCnt = todos.filter(t => t.done).length;
   document.getElementById('tfTitle').textContent = `✅ 今日待办 (${doneCnt}/${todos.length})`;
   document.getElementById('tfArrow').textContent = todoFloatExpanded ? '收起 ▼' : '展开 ▲';
 
@@ -4040,9 +4017,11 @@ function renderFloatTodoWidget(){
     </div>
   `;
   bindTodoEvents(body, body.querySelector('#floatTodoInp'), body.querySelector('#floatTodoAddBtn'));
-  body.querySelector('#floatGoJournalBtn').addEventListener('click', () => switchToView('journal'));
+  body.querySelector('#floatGoJournalBtn').addEventListener('click', () => {
+    ensureDBLoaded();
+    switchToView('journal');
+  });
 }
-
 
 function renderJournalSearchResults(){
   const box = document.getElementById('journalSearchResults');
@@ -4121,14 +4100,12 @@ function renderJournalView(){
   const upcoming = getUpcomingEvents();
   const todos = getSortedTodos();
   const doneCnt = todos.filter(t => t.done).length;
-  const todoPct = todos.length ? (doneCnt / todos.length) * 100 : null;
 
   const monthPrefix = `${calYear}-${String(calMonth+1).padStart(2,'0')}`;
   const monthEvents = (db.journal.events || []).filter(e => (e.date || '').startsWith(monthPrefix));
 
-  // 构建以周一为第一天的月历网格 (6行 x 7列 = 42天)
   const firstDay = new Date(calYear, calMonth, 1);
-  const offsetMon = (firstDay.getDay() + 6) % 7; // 周一=0 .. 周日=6
+  const offsetMon = (firstDay.getDay() + 6) % 7;
   const startCell = new Date(calYear, calMonth, 1 - offsetMon);
 
   const cellsHTML = [];
@@ -4181,20 +4158,17 @@ function renderJournalView(){
       <div class="update-badge"><span class="dot"></span>${today}${holidayLabel(today) ? ' · ' + holidayLabel(today) : ''}</div>
     </div>
 
-    <!-- 紧凑单行总览 -->
     <div class="journal-mini-stats">
       <div class="jms-item" title="近15天内的日历日程"><span>⏳ 近15天</span><span class="jms-val" style="color:#007aff">${upcoming.length}</span></div>
       <div class="jms-item"><span>✅ 待办</span><span class="jms-val" style="color:#ff2d55">${doneCnt}/${todos.length}</span></div>
       <div class="jms-item"><span>📅 本月</span><span class="jms-val" style="color:#248a3d">${monthEvents.length}</span></div>
     </div>
 
-    <!-- 低调的事项搜索框（搜出时间与状态） -->
     <div class="journal-search-wrap">
       <input type="text" class="journal-search-inp" id="journalSearchInp" value="${esc(journalSearchQuery)}" placeholder="🔍 搜索手帐事项（显示时间与状态）..." />
       <div class="journal-search-results" id="journalSearchResults" hidden></div>
     </div>
 
-    <!-- 临近事项 & 今日待办 -->
     <div class="journal-grid">
       <div class="panel" style="margin-bottom:0">
         <div class="panel-head">
@@ -4228,7 +4202,6 @@ function renderJournalView(){
       </div>
     </div>
 
-    <!-- 周期 / 生活记录（无需勾选，自动计算距上次天数） -->
     <div class="panel" style="margin-bottom:22px">
       <div class="panel-head">
         <h3>🔄 周期与生活备忘</h3>
@@ -4256,7 +4229,6 @@ function renderJournalView(){
       </div>
     </div>
 
-    <!-- 日历 -->
     <div class="section-title-row" style="margin-top:24px">
       <h3>📅 日历</h3>
       <div class="section-actions">
@@ -4286,13 +4258,10 @@ function renderJournalView(){
           </div>
           <div class="cal-days">${cellsHTML.join('')}</div>
         </div>
-
-
       </div>
     </div>
   `;
 
-  // 绑定事件
   const jSearchInp = el.querySelector('#journalSearchInp');
   if(jSearchInp){
     jSearchInp.addEventListener('input', e => {
@@ -4341,6 +4310,7 @@ function renderJournalView(){
         kind: 'log',
         note: ''
       });
+      _lastFloatTodoSig = '';
       saveDB();
       renderJournalView();
       showToast(`已记录「${btn.dataset.logToday}」于今天 🔄`);
@@ -4354,7 +4324,6 @@ function renderJournalView(){
     });
   });
 
-  // 日历事项支持点击编辑/删除 + 拖拽换日期（兼容桌面与手机触屏）
   el.querySelectorAll('.cal-ev-pill[data-ev-id]').forEach(pill => {
     pill.addEventListener('pointerdown', e => {
       e.stopPropagation();
@@ -4379,7 +4348,7 @@ function renderJournalView(){
         }
       };
 
-      const onUp = (ev) => {
+      const onUp = () => {
         document.removeEventListener('pointermove', onMove);
         document.removeEventListener('pointerup', onUp);
         document.removeEventListener('pointercancel', onUp);
@@ -4391,8 +4360,9 @@ function renderJournalView(){
           if(obj && targetDate && obj.date !== targetDate){
             obj.date = targetDate;
             calSelectedDate = targetDate;
+            _lastFloatTodoSig = '';
             saveDB();
-            renderFloatTodoWidget();
+            renderFloatTodoWidget(true);
             renderJournalView();
             showToast(`已移动「${obj.title}」至 ${targetDate} 📅`);
           }
@@ -4422,25 +4392,6 @@ function renderJournalView(){
       lastCalTapTime = now;
       calSelectedDate = ds;
       el.querySelectorAll('.cal-cell').forEach(c => c.classList.toggle('selected', c === cell));
-    });
-  });
-
-  el.querySelectorAll('[data-del-ev]').forEach(btn => {
-    btn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      if(!(await showConfirm('确定删除这条日历事项吗？'))) return;
-      const eid = btn.dataset.delEv;
-      db.journal.events = (db.journal.events || []).filter(x => x.id !== eid);
-      saveDB();
-      renderFloatTodoWidget();
-      renderJournalView();
-    });
-  });
-
-  el.querySelectorAll('button[data-ics-one]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const ev = (db.journal.events || []).find(x => x.id === btn.dataset.icsOne);
-      if(ev) exportICS([ev], `${ev.title}.ics`);
     });
   });
 
@@ -4600,12 +4551,8 @@ function renderOverview(){
     saveDB();
   });
 
-  requestAnimationFrame(() => {
-    if(currentView === 'overview'){
-      drawMainChart();
-      startPixelHero(mom.avgPct);
-    }
-  });
+  drawMainChart();
+  startPixelHero(mom.avgPct);
   const psEl = el.querySelector('#pixelStage');
   if(psEl){
     psEl.addEventListener('click', () => {
@@ -4641,7 +4588,6 @@ function drawMainChart(){
          </span>`;
   }
 }
-
 function dirTagHTML(m){
   const dir = m.direction || 'higher';
   if(dir === 'lower') return `<span class="dir-tag lower" title="越低越好">↓ 低</span>`;
@@ -4806,11 +4752,7 @@ function renderModuleView(mod){
   });
 }
 
-/* =========================================================
-   Review 模块：时间范围联动控制 + 具体指标数据统计 + 同名目标区分 + 搜索
-   ========================================================= */
 function annotateCompletedRounds(list){
-  // 按达成时间从早到晚为同名目标编号 (#1, #2...)
   const sortedAsc = list.slice().sort((a,b) => new Date(a.completedAt) - new Date(b.completedAt));
   const counts = {};
   const roundMap = new Map();
@@ -5026,7 +4968,6 @@ function updateReviewDynamicParts(){
     selectedReviewId = filtered.length ? filtered[0].id : null;
   }
 
-  // 更新 KPI：基于时间和搜索过滤下的全体归档计算达标率，基于当前列表计算平均完成度与记录数
   const baseForRate = getFilteredCompletedGoals(true);
   const doneCnt = baseForRate.filter(g => (g.status || 'completed') === 'completed').length;
   const endCnt  = baseForRate.filter(g => g.status === 'ended').length;
@@ -5048,7 +4989,6 @@ function updateReviewDynamicParts(){
   if(rkMods)    rkMods.textContent    = `${filtered.length} 个目标 · 覆盖 ${new Set(filtered.map(g => g.moduleId)).size} 个模块`;
   if(rkRecs)    rkRecs.textContent    = filtered.reduce((s, g) => s + filterRecordsByDateRange(g.records).length, 0);
 
-  // 更新下拉选项
   const sel = document.getElementById('reviewGoalSelect');
   if(sel){
     sel.innerHTML = filtered.length ? filtered.map(g => {
@@ -5081,7 +5021,6 @@ function drawReviewGoalChart(){
   const recs = filterRecordsByDateRange(goal.records).slice().sort((a,b) => new Date(a.t) - new Date(b.t));
   const color = goal.moduleColor || '#af52de';
 
-  // 计算该目标的具体数据统计（起始值、达成值、目标值、极值、记录数）
   const vals = recs.map(r => Number(r.v)).filter(v => !isNaN(v));
   const startVal = vals.length ? vals[0] : null;
   const maxVal = vals.length ? Math.max(...vals) : null;
@@ -5123,7 +5062,6 @@ function openReviewRecords(cgId){
   const goal = (db.completedGoals || []).find(g => g.id === cgId);
   if(!goal) return;
   currentRecordsId = null;
-  currentReviewRecordsGoalId = null;
   currentReviewRecordsGoalId = cgId;
   const roundMap = annotateCompletedRounds(db.completedGoals || []);
   const rd = roundMap.get(goal.id) || 1;
@@ -5225,9 +5163,6 @@ function renderReviewListOnly(){
   });
 }
 
-/* =========================================================
-   目标完成弹窗：保存完整过程记录快照，并将该项从原模块移除
-   ========================================================= */
 let cgStatus = 'completed';
 function setCgStatus(st){
   cgStatus = st;
@@ -5249,7 +5184,6 @@ function openCompleteGoalModal(id){
   const p = getProgress(id);
   cgCtx = { id };
 
-  // 若未达到 100%，默认预选“目标结束（未完成）”，也可一键切换
   setCgStatus((p !== null && p >= 1) ? 'completed' : 'ended');
 
   document.getElementById('cgTitle').textContent = `🏁 结项归档 · ${f.m.icon||''} ${f.m.name}`;
@@ -5306,7 +5240,6 @@ function saveCompleteGoal(){
     completedAt: t
   });
 
-  // 从原模块移除此项，以后再加同名目标会生成全新独立的指标ID
   f.mod.metrics = f.mod.metrics.filter(x => x.id !== f.m.id);
   selectedReviewId = cgId;
 
@@ -5316,9 +5249,6 @@ function saveCompleteGoal(){
   showToast(`「${f.m.name}」已归档至 Review 🏆`);
 }
 
-/* =========================================================
-   新增模块弹窗逻辑
-   ========================================================= */
 function openAddModuleModal(){
   document.getElementById('amName').value = '';
   document.getElementById('amIcon').value = '✨';
@@ -5355,34 +5285,6 @@ function saveNewModule(){
   closeAddModuleModal();
   switchToView(id);
   showToast(`已创建模块「${name}」✨`);
-}
-
-function groupByDate(recs){
-  const now = new Date();
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const yesterdayStart = todayStart - 86400000;
-  const weekStart = todayStart - ((now.getDay() + 6) % 7) * 86400000;
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-
-  const buckets = [
-    { label:'今天', recs:[] },
-    { label:'昨天', recs:[] },
-    { label:'本周', recs:[] },
-    { label:'本月', recs:[] },
-    { label:'更早', recs:[] }
-  ];
-
-  recs.forEach(r => {
-    const t = new Date(r.t).getTime();
-    if(isNaN(t)){ buckets[4].recs.push(r); return; }
-    if(t >= todayStart) buckets[0].recs.push(r);
-    else if(t >= yesterdayStart) buckets[1].recs.push(r);
-    else if(t >= weekStart) buckets[2].recs.push(r);
-    else if(t >= monthStart) buckets[3].recs.push(r);
-    else buckets[4].recs.push(r);
-  });
-
-  return buckets.filter(b => b.recs.length);
 }
 
 function openRecords(id){
@@ -5715,16 +5617,6 @@ async function shareBackup(){
   }
 }
 
-async function pasteImport(){
-  try{
-    const txt = await navigator.clipboard.readText();
-    if(!txt || !txt.trim()){ showToast('剪贴板为空'); return; }
-    doImport(txt.trim());
-  }catch(e){
-    showToast('无法读取剪贴板（可能需要授权）。请手动粘贴到下方文本框，再点「导入这段文本」。');
-  }
-}
-
 function importFile(e){
   const file = e.target.files && e.target.files[0];
   if(!file) return;
@@ -5740,6 +5632,7 @@ async function doImport(txt){
     if(!d || !Array.isArray(d.modules)) throw new Error('文件格式不正确');
     if(!(await showConfirm('导入将覆盖当前全部数据（含指标设置与 Review 成果），确定继续吗？'))) return;
     db = normalizeDB(d);
+    _lastFloatTodoSig = '';
     saveDB();
     rerender();
     showToast('导入成功 ✅');
@@ -5757,7 +5650,6 @@ async function doMergeImport(txt){
 
     let addedRecs = 0, addedMetrics = 0, addedGoals = 0, addedTodos = 0, addedEvents = 0;
 
-    // 1. 合并模块、指标与历史记录
     imp.modules.forEach(impMod => {
       let targetMod = db.modules.find(m => m.id === impMod.id) || db.modules.find(m => m.name === impMod.name);
       if(!targetMod){
@@ -5791,7 +5683,6 @@ async function doMergeImport(txt){
       });
     });
 
-    // 2. 合并已移除模块（去重）
     if(!Array.isArray(db.archivedModules)) db.archivedModules = [];
     const activeModIds = new Set(db.modules.map(m => m.id));
     const archModIds = new Set(db.archivedModules.map(m => m.id));
@@ -5802,7 +5693,6 @@ async function doMergeImport(txt){
       }
     });
 
-    // 3. 合并 Review 已归档目标（去重）
     if(!Array.isArray(db.completedGoals)) db.completedGoals = [];
     const goalIds = new Set(db.completedGoals.map(g => g.id));
     const goalSigs = new Set(db.completedGoals.map(g => `${g.metricName}|${g.completedAt}|${g.achieved}`));
@@ -5816,7 +5706,6 @@ async function doMergeImport(txt){
       }
     });
 
-    // 4. 合并手帐今日待办（去重）
     const todoIds = new Set(db.journal.todos.map(t => t.id));
     const todoSigs = new Set(db.journal.todos.map(t => `${(t.text||'').trim()}|${t.createdDate||''}`));
     (imp.journal.todos || []).forEach(td => {
@@ -5829,7 +5718,6 @@ async function doMergeImport(txt){
       }
     });
 
-    // 5. 合并手帐日历事项与周期记录（去重）
     const evIds = new Set(db.journal.events.map(e => e.id));
     const evSigs = new Set(db.journal.events.map(e => `${(e.title||'').trim()}|${e.date}|${e.kind||'schedule'}`));
     (imp.journal.events || []).forEach(ev => {
@@ -5842,6 +5730,7 @@ async function doMergeImport(txt){
       }
     });
 
+    _lastFloatTodoSig = '';
     saveDB();
     rerender();
     showToast(`合并完成 ✅\n新增 ${addedRecs} 条记录 · ${addedGoals} 项Review · ${addedTodos} 条待办 · ${addedEvents} 条日历`);
@@ -6058,12 +5947,12 @@ function renderView(name){
   }
 }
 
-const LAST_VIEW_KEY = 'ascend_last_view_v1';
 function isValidView(v){
   return !!(v && (STATIC_THEMES[v] || findModule(v)));
 }
 
 function switchToView(viewName, doScroll = true){
+  ensureDBLoaded();
   if(!isValidView(viewName)) viewName = 'overview';
   document.getElementById('recordsModal').hidden = true;
   currentRecordsId = null;
@@ -6078,18 +5967,15 @@ function switchToView(viewName, doScroll = true){
   if(!STATIC_THEMES[viewName]) ensureModuleSection(viewName);
 
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
-  renderView(viewName);
-  if(doScroll){
+  if(viewName === 'overview'){
     renderFloatTodoWidget();
-    window.scrollTo({ top:0, behavior:'smooth' });
   } else {
-    requestAnimationFrame(() => renderFloatTodoWidget());
+    renderFloatTodoWidget();
   }
+  renderView(viewName);
+  if(doScroll) window.scrollTo({ top:0, behavior:'smooth' });
 }
 
-/* =========================================================
-   事件绑定
-   ========================================================= */
 const tabsEl = document.getElementById('tabs');
 tabsEl.addEventListener('click', e => {
   const btn = e.target.closest('button[data-view]');
@@ -6180,9 +6066,10 @@ document.getElementById('ceDelete').addEventListener('click', async () => {
   if(!editingCalEventId) return;
   if(!(await showConfirm('确定删除这条日历事项吗？'))) return;
   db.journal.events = (db.journal.events || []).filter(x => x.id !== editingCalEventId);
+  _lastFloatTodoSig = '';
   saveDB();
   closeCalEventModal();
-  renderFloatTodoWidget();
+  renderFloatTodoWidget(true);
   if(currentView === 'journal') renderJournalView();
   if(activeDayModalDate && !document.getElementById('dayEventsModal').hidden) openDayEventsModal(activeDayModalDate);
   showToast('已删除事项');
@@ -6202,7 +6089,7 @@ document.getElementById('calEventModal').addEventListener('click', e => {
 });
 document.getElementById('tfToggle').addEventListener('click', () => {
   todoFloatExpanded = !todoFloatExpanded;
-  renderFloatTodoWidget();
+  renderFloatTodoWidget(true);
 });
 (() => {
   const fw = document.getElementById('todoFloatWidget');
@@ -6254,7 +6141,7 @@ document.getElementById('recordsModal').addEventListener('click', async e => {
   if(e.target.id === 'recordsModal'){
     document.getElementById('recordsModal').hidden = true;
     currentRecordsId = null;
-  currentReviewRecordsGoalId = null;
+    currentReviewRecordsGoalId = null;
     unlockBodyScroll();
     return;
   }
@@ -6335,7 +6222,7 @@ document.addEventListener('keydown', e => {
     if(!document.getElementById('recordsModal').hidden){
       document.getElementById('recordsModal').hidden = true;
       currentRecordsId = null;
-  currentReviewRecordsGoalId = null;
+      currentReviewRecordsGoalId = null;
       unlockBodyScroll();
     }
   }
@@ -6363,9 +6250,17 @@ window.addEventListener('orientationchange', () => {
 const hashView = (location.hash || '').replace(/^#/, '');
 let savedView = '';
 try { savedView = localStorage.getItem(LAST_VIEW_KEY) || ''; } catch(e){}
-const initialView = isValidView(hashView) ? hashView : (isValidView(savedView) ? savedView : 'overview');
-renderTabs();
-switchToView(initialView, false);
+const reqView = hashView || savedView || 'overview';
+
+function bootApp(){
+  ensureDBLoaded();
+  const initialView = isValidView(reqView) ? reqView : 'overview';
+  renderTabs();
+  switchToView(initialView, false);
+}
+
+try{ localStorage.removeItem(QUICK_TODO_KEY); }catch(e){}
+bootApp();
 </script>
 </body>
 </html>
