@@ -1141,8 +1141,9 @@
   }
   .rec-val {
     font-weight: 700;
-    width: 90px;
+    min-width: 90px;
     flex: none;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
     color: var(--text);
   }
@@ -2767,6 +2768,19 @@ function fmtVal(n, unit, scale){
   }
   const r = Math.round(n * 100) / 100;
   return r + (unit ? ' ' + unit : '');
+}
+function fmtFullVal(n, unit, scale){
+  if(n === null || n === undefined || isNaN(n)) return '—';
+  n = Number(n);
+  const sc = scale && SCALES[scale];
+  if(sc && sc.levels) return fmtVal(n, unit, scale);
+  if(unit === '元'){
+    const rounded = Math.round(n * 100) / 100;
+    const parts = String(rounded).split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.') + ' 元';
+  }
+  return fmtVal(n, unit, scale);
 }
 function fmtAxis(v){
   if(!v) return '0';
@@ -4641,7 +4655,7 @@ function metricCardHTML(mod, m){
     <div class="mc-stats-pair">
       <div class="mc-stat">
         <span class="mc-stat-label">现状</span>
-        <div class="mc-cur" style="color:${mod.color}">${(mod.id === 'asset' && !assetNumbersVisible) ? '••••••' : fmtVal(cur, m.unit, m.scale)}</div>
+        <div class="mc-cur" style="color:${mod.color}">${mod.id === 'asset' ? (assetNumbersVisible ? fmtFullVal(cur, m.unit, m.scale) : '••••••') : fmtVal(cur, m.unit, m.scale)}</div>
       </div>
       <label class="mc-stat">
         <span class="mc-stat-label">目标</span>
@@ -5338,6 +5352,7 @@ function renderRecordsPanel(){
     const goal = (db.completedGoals || []).find(g => g.id === currentReviewRecordsGoalId);
     if(!goal) return;
     m = goal;
+    isAssetRec = (goal.moduleId === 'asset');
     isReviewReadOnly = true;
     rawRecs = filterRecordsByDateRange(goal.records);
   } else if(currentRecordsId){
@@ -5381,7 +5396,7 @@ function renderRecordsPanel(){
   listEl.innerHTML = recs.map(r => `
     <div class="rec-row">
       <span class="rec-time">${timeFn(r.t)}</span>
-      <span class="rec-val">${(isAssetRec && !assetNumbersVisible) ? '••••••' : fmtVal(Number(r.v), m.unit, m.scale)}</span>
+      <span class="rec-val">${isAssetRec ? (assetNumbersVisible ? fmtFullVal(Number(r.v), m.unit, m.scale) : '••••••') : fmtVal(Number(r.v), m.unit, m.scale)}</span>
       <span class="rec-note">${esc(r.note || '')}</span>
       ${isReviewReadOnly ? '' : `<span class="rec-acts">
         <button class="btn xs ghost" data-act="edit" data-id="${currentRecordsId}" data-rid="${r.id}">改</button>
