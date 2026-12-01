@@ -189,7 +189,6 @@
   .view { display: none; }
   .view.active {
     display: block;
-    animation: fadeUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(10px); }
@@ -1340,6 +1339,8 @@
     .hero-bento { grid-template-columns: 1fr; }
   }
   @media (max-width: 760px) {
+    .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(245, 245, 247, 0.97); }
+    .todo-float { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.98); }
     main { padding: 18px 14px calc(90px + env(safe-area-inset-bottom)); }
     .topbar-inner { padding: 10px 14px; gap: 10px; }
     .brand { font-size: 16px; }
@@ -2602,20 +2603,8 @@ function invalidateCalcCache(){
   _modProgCache.clear();
   _lastTsCache = undefined;
 }
-function syncQuickTodoCache(){
-  if(!db) return;
-  try{
-    const snap = {
-      d: todayDateStr(),
-      todos: getSortedTodos(),
-      upcoming: getUpcomingEvents().slice(0, 4)
-    };
-    localStorage.setItem(QUICK_TODO_KEY, JSON.stringify(snap));
-  }catch(e){}
-}
 function saveDB(){
   invalidateCalcCache();
-  syncQuickTodoCache();
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
   catch(e){ console.warn('保存失败', e); }
 }
@@ -3684,7 +3673,6 @@ let exportEndDate = '';
 function ensureDBLoaded(){
   if(!db){
     db = loadDB();
-    syncQuickTodoCache();
   }
 }
 
@@ -4546,12 +4534,8 @@ function renderOverview(){
     saveDB();
   });
 
-  requestAnimationFrame(() => {
-    if(currentView === 'overview'){
-      drawMainChart();
-      startPixelHero(mom.avgPct);
-    }
-  });
+  drawMainChart();
+  startPixelHero(mom.avgPct);
   const psEl = el.querySelector('#pixelStage');
   if(psEl){
     psEl.addEventListener('click', () => {
@@ -6246,28 +6230,8 @@ function bootApp(){
   switchToView(initialView, false);
 }
 
-if(reqView === 'overview'){
-  let fastSnap = null;
-  try{
-    const qRaw = localStorage.getItem(QUICK_TODO_KEY);
-    if(qRaw){
-      const parsed = JSON.parse(qRaw);
-      if(parsed && parsed.d === todayDateStr() && Array.isArray(parsed.todos)){
-        fastSnap = parsed;
-      }
-    }
-  }catch(e){}
-
-  if(fastSnap){
-    currentView = 'overview';
-    renderFloatTodoWidget(true, fastSnap);
-    requestAnimationFrame(bootApp);
-  } else {
-    bootApp();
-  }
-} else {
-  bootApp();
-}
+try{ localStorage.removeItem(QUICK_TODO_KEY); }catch(e){}
+bootApp();
 </script>
 </body>
 </html>
