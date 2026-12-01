@@ -1964,8 +1964,9 @@
     right: max(18px, env(safe-area-inset-right));
     bottom: calc(18px + env(safe-area-inset-bottom));
     z-index: 80;
-    width: min(330px, calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    width: min(640px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    height: auto;
+    max-height: min(440px, calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
     display: flex;
     flex-direction: column;
     background: rgba(255, 255, 255, 0.94);
@@ -1980,9 +1981,11 @@
   }
   .todo-float.collapsed {
     width: auto;
+    height: auto;
     max-height: none;
     border-radius: 99px;
   }
+  .todo-float.collapsed #floatGoJournalBtn { display: none; }
   .todo-float[hidden] { display: none; }
   .tf-head {
     flex: none;
@@ -2007,12 +2010,68 @@
     flex: 1 1 auto;
     min-height: 0;
     padding: 12px 14px 14px;
-    max-height: min(360px, calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .todo-float.collapsed .tf-body { display: none; }
+  .tf-split {
+    display: grid;
+    grid-template-columns: 0.88fr 1.12fr;
+    gap: 12px;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .tf-col {
+    min-width: 0;
+    min-height: 0;
+    max-height: 368px;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
   }
-  .todo-float.collapsed .tf-body { display: none; }
+  .manage-core-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    margin-bottom: 12px;
+  }
+  .mc-bar-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .manage-core-bar select {
+    flex: 1;
+    max-width: 280px;
+    background-color: var(--card);
+  }
+  .tf-col-upcoming {
+    border-right: 1px solid var(--line);
+    padding-right: 10px;
+  }
+  .tf-col-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tf-col-title span {
+    background: var(--surface);
+    padding: 1px 7px;
+    border-radius: 99px;
+    font-size: 11px;
+  }
   .todo-edit {
     border: 0;
     background: transparent;
@@ -2062,19 +2121,6 @@
     opacity: 0.9;
     margin-top: 6px;
   }
-  @media (max-height: 520px) {
-    .todo-float {
-      right: max(14px, env(safe-area-inset-right));
-      bottom: calc(10px + env(safe-area-inset-bottom));
-      max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    }
-    .tf-head { padding: 8px 14px; font-size: 13px; }
-    .tf-body {
-      padding: 10px 12px 12px;
-      max-height: calc(100dvh - 78px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    }
-  }
-
   @media (max-width: 900px) {
     .journal-grid { grid-template-columns: 1fr; }
     .cal-wrap { grid-template-columns: 1fr; }
@@ -2097,7 +2143,34 @@
       overflow: hidden;
     }
     .cal-more-pill { font-size: 9.5px; padding: 1px 2px; }
-    .todo-float { right: max(14px, env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); }
+    .todo-float:not(.collapsed) {
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      width: auto;
+      height: auto;
+      max-height: min(440px, 60dvh);
+      border-radius: 20px;
+      padding-bottom: 0;
+    }
+    .todo-float:not(.collapsed) .tf-col {
+      max-height: min(368px, calc(60dvh - 72px));
+    }
+    .todo-float.collapsed {
+      left: auto;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: calc(14px + env(safe-area-inset-bottom));
+    }
+    .tf-split { grid-template-columns: 0.85fr 1.15fr; gap: 10px; }
+    .tf-col-upcoming { padding-right: 8px; }
+  }
+  @media (max-height: 520px) {
+    .todo-float:not(.collapsed) {
+      height: auto;
+      max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+    .tf-head { padding: 8px 14px; font-size: 13px; }
+    .tf-body { padding: 10px 12px 12px; }
   }
 
   .journal-icon-btn {
@@ -2538,7 +2611,10 @@
 <div class="todo-float collapsed" id="todoFloatWidget" hidden>
   <div class="tf-head" id="tfToggle">
     <span id="tfTitle">✅ 今日待办</span>
-    <span id="tfArrow" style="font-size:11px;opacity:.75">展开 ▲</span>
+    <div style="display:flex;align-items:center;gap:8px;flex:none">
+      <button type="button" class="btn xs ghost" id="floatGoJournalBtn">📓 进入手帐 ›</button>
+      <span id="tfArrow" style="font-size:11px;opacity:.75">展开 ▲</span>
+    </div>
   </div>
   <div class="tf-body" id="tfBody"></div>
 </div>
@@ -2624,6 +2700,10 @@
       <input class="mm-icon" id="mmIcon" maxlength="4" title="模块图标 Emoji" />
       <input id="mmName" type="text" placeholder="模块名称" />
       <div class="color-swatches" id="mmColors"></div>
+    </div>
+    <div class="manage-core-bar">
+      <span class="mc-bar-label">🎯 总览核心指标</span>
+      <select id="mmCoreMetric"></select>
     </div>
     <div class="manage-head">
       <span>图标</span><span>指标名称</span><span>单位</span><span>等级体系</span>
@@ -4233,7 +4313,7 @@ function importICSFile(e){
   e.target.value = '';
 }
 
-function renderTodoHTML(todos, upcoming){
+function renderTodoHTML(todos, upcoming, includeUpcoming = true){
   const listHTML = todos.length ? todos.map(td => {
     const cDate = td.createdDate || (td.createdAt ? td.createdAt.slice(0, 10) : todayDateStr());
     const carryDays = !td.done ? -daysDiffFromToday(cDate) : 0;
@@ -4251,7 +4331,7 @@ function renderTodoHTML(todos, upcoming){
     </div>`;
   }).join('') : '<div class="empty" style="padding:12px 4px">暂无今日待办</div>';
 
-  const upRefHTML = upcoming.length ? `
+  const upRefHTML = (includeUpcoming && upcoming.length) ? `
     <div class="todo-upcoming-box">
       <div class="todo-upcoming-label">📅 来自日历 · 临近事项</div>
       ${upcoming.slice(0, 4).map(ev => {
@@ -4356,7 +4436,7 @@ function renderFloatTodoWidget(force = false, overrideData = null){
 
   const todos = overrideData ? overrideData.todos : getSortedTodos();
   const upcoming = overrideData ? overrideData.upcoming : getUpcomingEvents();
-  const sig = (todoFloatExpanded ? '1' : '0') + '|' + JSON.stringify(todos) + '|' + JSON.stringify(upcoming.slice(0, 4));
+  const sig = (todoFloatExpanded ? '1' : '0') + '|' + JSON.stringify(todos) + '|' + JSON.stringify(upcoming);
   if(!force && sig === _lastFloatTodoSig) return;
   _lastFloatTodoSig = sig;
 
@@ -4364,22 +4444,34 @@ function renderFloatTodoWidget(force = false, overrideData = null){
   document.getElementById('tfTitle').textContent = `✅ 今日待办 (${doneCnt}/${todos.length})`;
   document.getElementById('tfArrow').textContent = todoFloatExpanded ? '收起 ▼' : '展开 ▲';
 
+  const upHTML = upcoming.length ? upcoming.map(ev => {
+    const cb = countdownBadge(ev.date);
+    return `<div class="todo-ref-item" style="border-left:3px solid ${ev.color||'#007aff'};cursor:pointer" data-edit-ev="${esc(ev.id)}" data-edit-date="${esc(ev.date)}" title="点击修改日历事项">
+      <div style="min-width:0;flex:1">
+        <div style="font-weight:600;color:var(--text);word-break:break-word">${esc(ev.title)}</div>
+        <div class="muted" style="font-size:11px">${ev.date.slice(5)}${ev.time ? ' ' + ev.time : ''}</div>
+      </div>
+      <span class="up-cd ${cb.cls}">${cb.text}</span>
+    </div>`;
+  }).join('') : '<div class="empty" style="padding:14px 4px;font-size:12px">暂无近15天临近事项</div>';
+
   const body = document.getElementById('tfBody');
   body.innerHTML = `
-    <div class="todo-add-row">
-      <input type="text" id="floatTodoInp" placeholder="添加今日待办..." />
-      <button type="button" class="btn sm" id="floatTodoAddBtn">＋ 添加</button>
-    </div>
-    <div class="todo-list">${renderTodoHTML(todos, upcoming)}</div>
-    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:flex-end">
-      <button type="button" class="btn xs ghost" id="floatGoJournalBtn">📓 进入手帐 ›</button>
+    <div class="tf-split">
+      <div class="tf-col tf-col-upcoming">
+        <div class="tf-col-title">📅 临近事项 <span>${upcoming.length}</span></div>
+        <div class="tf-up-list">${upHTML}</div>
+      </div>
+      <div class="tf-col tf-col-todos">
+        <div class="todo-add-row" style="margin-bottom:8px">
+          <input type="text" id="floatTodoInp" placeholder="添加今日待办..." />
+          <button type="button" class="btn sm" id="floatTodoAddBtn">＋</button>
+        </div>
+        <div class="todo-list">${renderTodoHTML(todos, [], false)}</div>
+      </div>
     </div>
   `;
   bindTodoEvents(body, body.querySelector('#floatTodoInp'), body.querySelector('#floatTodoAddBtn'));
-  body.querySelector('#floatGoJournalBtn').addEventListener('click', () => {
-    ensureDBLoaded();
-    switchToView('journal');
-  });
 }
 
 function renderJournalSearchResults(){
@@ -4758,6 +4850,86 @@ function renderJournalView(){
   el.querySelector('#icsImportInp').addEventListener('change', importICSFile);
 }
 
+function defaultCoreMetricId(mod){
+  const cid = mod.coreMetricId;
+  if(cid === '__total__' || cid === '__progress__') return cid;
+  if(cid && mod.metrics.some(m => m.id === cid)) return cid;
+  if(mod.id === 'body' && mod.metrics.some(m => m.id === 'weight')) return 'weight';
+  if(mod.id === 'asset') return '__total__';
+  return '__progress__';
+}
+
+function coreMetricOptionsHTML(mod, selectedId){
+  const opts = [];
+  if(mod.id === 'asset'){
+    opts.push(`<option value="__total__" ${selectedId === '__total__' ? 'selected' : ''}>💰 总资产汇总</option>`);
+  }
+  opts.push(`<option value="__progress__" ${selectedId === '__progress__' ? 'selected' : ''}>📊 模块整体完成度</option>`);
+  mod.metrics.forEach(m => {
+    opts.push(`<option value="${esc(m.id)}" ${selectedId === m.id ? 'selected' : ''}>${esc(m.icon || '📌')} ${esc(m.name)}</option>`);
+  });
+  return opts.join('');
+}
+
+function overviewKpiCardHTML(mod){
+  const coreId = defaultCoreMetricId(mod);
+  const isAssetMod = mod.id === 'asset';
+  if(coreId === '__total__' && isAssetMod){
+    const a = assetSummary();
+    return `<div class="kpi" style="--kc:${mod.color}">
+      <div class="kpi-top">
+        <div class="kpi-label">${esc(mod.name)} · 总额</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          ${eyeBtnHTML()}
+          <div class="kpi-icon-dot">${esc(mod.icon || '💰')}</div>
+        </div>
+      </div>
+      <div class="kpi-value" style="color:${mod.color}">${assetNumbersVisible ? (a.any ? fmtVal(a.cur,'元') : '—') : '••••••'}</div>
+      <div class="kpi-sub-row">
+        <span class="kpi-sub">总资产目标 ${assetNumbersVisible ? fmtVal(a.tgt,'元') : '••••••'}</span>
+        <span class="kpi-sub">目标差距 ${assetNumbersVisible ? (a.tgt <= 0 ? fmtVal(0,'元') : (a.any ? fmtVal(Math.max(0, a.tgt - a.cur), '元') : '—')) : '••••••'}</span>
+      </div>
+    </div>`;
+  }
+  if(coreId === '__progress__'){
+    const mp = moduleProgress(mod);
+    const pct = mp ? mp.pct : null;
+    return `<div class="kpi" style="--kc:${mod.color}">
+      <div class="kpi-top">
+        <div class="kpi-label">${esc(mod.name)} · 完成度</div>
+        <div class="kpi-icon-dot">${esc(mod.icon || '📌')}</div>
+      </div>
+      <div class="kpi-value" style="color:${pct !== null && pct >= 100 ? '#d97706' : mod.color}">
+        ${pct === null ? '—' : Math.round(pct) + '%'}
+      </div>
+      <div class="kpi-sub">${mod.metrics.length} 个指标</div>
+    </div>`;
+  }
+  const m = mod.metrics.find(x => x.id === coreId);
+  if(!m) return '';
+  const cur = getCurrent(m.id);
+  const tgt = getTarget(m.id);
+  const gap = calcTargetGap(cur, tgt, m.direction || 'higher');
+  const hideNum = isAssetMod && !assetNumbersVisible;
+  const valStr = hideNum ? '••••••' : fmtVal(cur, m.unit, m.scale);
+  const tgtStr = hideNum ? '••••••' : fmtVal(tgt, m.unit, m.scale);
+  const gapStr = hideNum ? '••••••' : (gap === null ? '—' : fmtVal(gap, m.unit, m.scale));
+  return `<div class="kpi" style="--kc:${mod.color}">
+    <div class="kpi-top">
+      <div class="kpi-label">${esc(mod.name)} · ${esc(m.name)}</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        ${isAssetMod ? eyeBtnHTML() : ''}
+        <div class="kpi-icon-dot">${esc(m.icon || mod.icon || '📌')}</div>
+      </div>
+    </div>
+    <div class="kpi-value" style="color:${mod.color}">${valStr}</div>
+    <div class="kpi-sub-row">
+      <span class="kpi-sub">目标 ${tgtStr}</span>
+      ${!m.scale ? `<span class="kpi-sub">目标差距 ${gapStr}</span>` : ''}
+    </div>
+  </div>`;
+}
+
 function renderOverview(){
   ensureChartMetric();
   const el = document.getElementById('view-overview');
@@ -4842,41 +5014,7 @@ function renderOverview(){
       </div>
 
       <div class="kpis">
-        <div class="kpi" style="--kc:#007aff">
-          <div class="kpi-top">
-            <div class="kpi-label">身体 · 体重</div>
-            <div class="kpi-icon-dot">⚖️</div>
-          </div>
-          <div class="kpi-value" style="color:#007aff">${fmtVal(wCur,'kg')}</div>
-          <div class="kpi-sub-row">
-            <span class="kpi-sub">目标 ${fmtVal(getTarget('weight'),'kg')}</span>
-            <span class="kpi-sub">目标差距 ${(() => { const g = calcTargetGap(wCur, getTarget('weight'), 'lower'); return g === null ? '—' : fmtVal(g, 'kg'); })()}</span>
-          </div>
-        </div>
-        <div class="kpi" style="--kc:#ff9f0a">
-          <div class="kpi-top">
-            <div class="kpi-label">资产 · 总额</div>
-            <div style="display:flex;align-items:center;gap:6px">
-              ${eyeBtnHTML()}
-              <div class="kpi-icon-dot">💰</div>
-            </div>
-          </div>
-          <div class="kpi-value" style="color:#d97706">${assetNumbersVisible ? (a.any ? fmtVal(a.cur,'元') : '—') : '••••••'}</div>
-          <div class="kpi-sub-row">
-            <span class="kpi-sub">总资产目标 ${assetNumbersVisible ? fmtVal(a.tgt,'元') : '••••••'}</span>
-            <span class="kpi-sub">目标差距 ${assetNumbersVisible ? (a.tgt <= 0 ? fmtVal(0,'元') : (a.any ? fmtVal(Math.max(0, a.tgt - a.cur), '元') : '—')) : '••••••'}</span>
-          </div>
-        </div>
-        <div class="kpi" style="--kc:#34c759">
-          <div class="kpi-top">
-            <div class="kpi-label">志业 · 完成度</div>
-            <div class="kpi-icon-dot">🚀</div>
-          </div>
-          <div class="kpi-value" style="color:${careerAvgPct !== null && careerAvgPct >= 100 ? '#d97706' : '#248a3d'}">
-            ${careerAvgPct === null ? '—' : Math.round(careerAvgPct) + '%'}
-          </div>
-          <div class="kpi-sub">${careerMod ? careerMod.metrics.length : 0} 个指标</div>
-        </div>
+        ${db.modules.map(overviewKpiCardHTML).join('')}
       </div>
     </div>
 
@@ -6320,6 +6458,11 @@ function openManage(modId){
 
   document.getElementById('manageList').innerHTML =
     mod.metrics.map(manageRowHTML).join('') || '';
+  const coreSel = document.getElementById('mmCoreMetric');
+  if(coreSel){
+    const curCore = defaultCoreMetricId(mod);
+    coreSel.innerHTML = coreMetricOptionsHTML(mod, curCore);
+  }
   const delBtn = document.getElementById('delModuleBtn');
   if(delBtn) delBtn.hidden = false;
   lockBodyScroll();
@@ -6376,10 +6519,16 @@ async function saveManage(){
 
   const newModName = document.getElementById('mmName').value.trim();
   const newModIcon = document.getElementById('mmIcon').value.trim() || '📌';
+  const selCore = document.getElementById('mmCoreMetric') ? document.getElementById('mmCoreMetric').value : '';
   if(newModName) mod.name = newModName;
   mod.icon = newModIcon;
   mod.color = selectedMmColor;
   mod.metrics = result;
+  if(selCore === '__progress__' || selCore === '__total__' || result.some(m => m.id === selCore)){
+    mod.coreMetricId = selCore;
+  } else {
+    mod.coreMetricId = mod.id === 'asset' ? '__total__' : '__progress__';
+  }
   saveDB();
   closeManage();
   rerender();
@@ -6635,6 +6784,11 @@ document.getElementById('ceSave').addEventListener('click', saveCalEvent);
 document.getElementById('calEventModal').addEventListener('click', e => {
   if(e.target.id === 'calEventModal') closeCalEventModal();
 });
+document.getElementById('floatGoJournalBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  ensureDBLoaded();
+  switchToView('journal');
+});
 document.getElementById('tfToggle').addEventListener('click', () => {
   todoFloatExpanded = !todoFloatExpanded;
   renderFloatTodoWidget(true);
@@ -6648,28 +6802,28 @@ document.getElementById('tfToggle').addEventListener('click', () => {
   }, { passive: true });
   fw.addEventListener('touchmove', e => {
     if(e.touches.length !== 1) return;
-    const body = fw.querySelector('.tf-body');
-    const inBody = body && body.contains(e.target) && !fw.classList.contains('collapsed');
-    if(!inBody || body.scrollHeight <= body.clientHeight + 1){
+    if(fw.classList.contains('collapsed')){ e.preventDefault(); return; }
+    const col = e.target.closest ? e.target.closest('.tf-col') : null;
+    if(!col || col.scrollHeight <= col.clientHeight + 1){
       e.preventDefault();
       return;
     }
     const dy = e.touches[0].clientY - startY;
-    const atTop = body.scrollTop <= 0;
-    const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+    const atTop = col.scrollTop <= 0;
+    const atBottom = col.scrollTop + col.clientHeight >= col.scrollHeight - 1;
     if((atTop && dy > 0) || (atBottom && dy < 0)){
       e.preventDefault();
     }
   }, { passive: false });
   fw.addEventListener('wheel', e => {
-    const body = fw.querySelector('.tf-body');
-    const inBody = body && body.contains(e.target) && !fw.classList.contains('collapsed');
-    if(!inBody || body.scrollHeight <= body.clientHeight + 1){
+    if(fw.classList.contains('collapsed')){ e.preventDefault(); return; }
+    const col = e.target.closest ? e.target.closest('.tf-col') : null;
+    if(!col || col.scrollHeight <= col.clientHeight + 1){
       e.preventDefault();
       return;
     }
-    const atTop = body.scrollTop <= 0 && e.deltaY < 0;
-    const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 1 && e.deltaY > 0;
+    const atTop = col.scrollTop <= 0 && e.deltaY < 0;
+    const atBottom = col.scrollTop + col.clientHeight >= col.scrollHeight - 1 && e.deltaY > 0;
     if(atTop || atBottom) e.preventDefault();
   }, { passive: false });
 })();
