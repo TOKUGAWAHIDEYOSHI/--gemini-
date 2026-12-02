@@ -1798,32 +1798,25 @@
     text-decoration: line-through;
     color: var(--muted);
   }
-  .todo-mini-acts {
-    display: flex;
-    align-items: center;
-    gap: 1px;
-    flex: none;
-    margin-right: -3px;
-  }
-  .todo-mini-btn {
-    width: 24px;
-    height: 24px;
+  .todo-del {
+    width: 28px;
+    height: 28px;
     padding: 0;
+    margin-right: -2px;
     border: 0;
     background: transparent;
     color: var(--muted-light);
     cursor: pointer;
     font-size: 13px;
     line-height: 1;
-    border-radius: 6px;
+    border-radius: 7px;
     display: grid;
     place-items: center;
     flex: none;
     touch-action: manipulation;
     transition: color 0.15s, background-color 0.15s;
   }
-  .todo-mini-btn.edit:hover { color: var(--theme); background: rgba(0, 122, 255, 0.1); }
-  .todo-mini-btn.del:hover { color: #ff3b30; background: rgba(255, 59, 48, 0.1); }
+  .todo-del:hover, .todo-del:active { color: #ff3b30; background: rgba(255, 59, 48, 0.1); }
 
   .todo-upcoming-box {
     margin-top: 14px;
@@ -2064,29 +2057,6 @@
     background: linear-gradient(90deg, rgba(255, 59, 48, 0.12) 0%, rgba(255, 59, 48, 0.04) 100%);
     border-left: 3px solid rgba(255, 59, 48, 0.65);
   }
-  .todo-edit-btns {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    flex: none;
-    margin-right: -3px;
-  }
-  .todo-act-btn {
-    width: 22px;
-    height: 22px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    font-size: 12px;
-    line-height: 1;
-    font-weight: 700;
-    font-family: inherit;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-  }
-  .todo-act-btn.save { background: rgba(52, 199, 89, 0.16); color: #248a3d; }
-  .todo-act-btn.del  { background: rgba(255, 59, 48, 0.12); color: #ff3b30; }
   .manage-core-bar {
     display: flex;
     align-items: center;
@@ -2243,34 +2213,12 @@
     .tf-col-todos .todo-add-row { gap: 5px; margin-bottom: 8px; }
     .tf-col-todos .todo-add-row input { padding: 6px 8px; font-size: 13px; }
     .tf-col-todos .todo-add-row .btn { padding: 6px 10px; font-size: 14px; flex: none; }
-    .tf-col-todos .todo-item { gap: 5px; padding: 6px 7px; border-radius: 9px; }
-    .tf-col-todos .todo-drag { width: 12px; height: 18px; font-size: 11px; margin-left: -2px; }
-    .tf-col-todos .todo-chk { width: 16px; height: 16px; font-size: 10px; border-radius: 5px; }
-    .tf-col-todos .todo-text { font-size: 12.5px; line-height: 1.38; }
-    .tf-col-todos .todo-mini-acts {
-      flex-direction: column;
-      gap: 3px;
-      margin-right: -1px;
-    }
-    .tf-col-todos .todo-mini-btn {
-      width: 28px;
-      height: 22px;
-      font-size: 13px;
-      border-radius: 6px;
-      background: rgba(118, 118, 128, 0.08);
-    }
-    .tf-col-todos .todo-edit-btns {
-      flex-direction: column;
-      gap: 3px;
-      margin-right: -1px;
-    }
-    .tf-col-todos .todo-act-btn {
-      width: 28px;
-      height: 22px;
-      font-size: 13px;
-      border-radius: 6px;
-    }
-    .tf-col-todos .todo-edit-inp { font-size: 12.5px !important; padding: 3px 6px !important; }
+    .tf-col-todos .todo-item { gap: 6px; padding: 7px 8px; border-radius: 10px; min-height: 36px; }
+    .tf-col-todos .todo-drag { width: 12px; height: 20px; font-size: 11px; margin-left: -2px; opacity: 0.65; }
+    .tf-col-todos .todo-chk { width: 18px; height: 18px; font-size: 11px; border-radius: 6px; }
+    .tf-col-todos .todo-text { font-size: 13px; line-height: 1.42; }
+    .tf-col-todos .todo-del { width: 28px; height: 28px; font-size: 13px; border-radius: 7px; margin-right: -2px; }
+    .tf-col-todos .todo-edit-inp { font-size: 13px !important; padding: 4px 7px !important; }
   }
   @media (max-height: 520px) {
     .todo-float:not(.collapsed) {
@@ -4446,10 +4394,7 @@ function renderTodoHTML(todos, upcoming, includeUpcoming = true){
       ${td.done ? '' : '<span class="drag-handle todo-drag" title="拖拽调整待办顺序">⋮⋮</span>'}
       <div class="todo-chk" data-todo-toggle="${esc(td.id)}">${td.done ? '✓' : ''}</div>
       <div class="todo-text" data-todo-text="${esc(td.id)}" title="${isCarried ? '延续自之前未完成待办 · 点击修改' : '点击修改内容'}">${esc(td.text)}</div>
-      <div class="todo-mini-acts">
-        <button type="button" class="todo-mini-btn edit" data-todo-edit="${esc(td.id)}" title="编辑">✎</button>
-        <button type="button" class="todo-mini-btn del" data-todo-del="${esc(td.id)}" title="删除">✕</button>
-      </div>
+      <button type="button" class="todo-del" data-todo-del="${esc(td.id)}" title="删除">✕</button>
     </div>`;
   }).join('') : '<div class="empty" style="padding:12px 4px">暂无今日待办</div>';
 
@@ -4471,7 +4416,7 @@ function renderTodoHTML(todos, upcoming, includeUpcoming = true){
 function startTodoInlineEdit(item){
   if(!item) return;
   const txtEl = item.querySelector('[data-todo-text]');
-  const acts = item.querySelector('.todo-mini-acts');
+  const delBtn = item.querySelector('[data-todo-del]');
   if(!txtEl) return;
   const id = txtEl.dataset.todoText;
   const td = (db.journal.todos || []).find(x => x.id === id);
@@ -4481,12 +4426,7 @@ function startTodoInlineEdit(item){
   inp.className = 'todo-edit-inp';
   inp.value = orig;
   txtEl.replaceWith(inp);
-  if(acts) acts.hidden = true;
-
-  const editBtns = document.createElement('div');
-  editBtns.className = 'todo-edit-btns';
-  editBtns.innerHTML = `<button type="button" class="todo-act-btn save" title="保存">✓</button><button type="button" class="todo-act-btn del" title="删除">✕</button>`;
-  item.appendChild(editBtns);
+  if(delBtn) delBtn.hidden = true;
 
   inp.focus();
   try{ inp.setSelectionRange(orig.length, orig.length); }catch(e){}
@@ -4494,20 +4434,17 @@ function startTodoInlineEdit(item){
   const commit = (mode) => {
     if(done) return;
     done = true;
-    if(mode === 'del') deleteTodoItem(id);
-    else if(mode === 'save') editTodoItem(id, inp.value);
+    if(mode === 'save') editTodoItem(id, inp.value);
     else {
       renderFloatTodoWidget(true);
       if(currentView === 'journal') renderJournalView();
     }
   };
-  editBtns.querySelector('.save').addEventListener('mousedown', e => { e.preventDefault(); commit('save'); });
-  editBtns.querySelector('.del').addEventListener('mousedown', e => { e.preventDefault(); commit('del'); });
   inp.addEventListener('keydown', e => {
     if(e.key === 'Enter'){ e.preventDefault(); commit('save'); }
     else if(e.key === 'Escape'){ e.preventDefault(); commit('cancel'); }
   });
-  inp.addEventListener('blur', () => setTimeout(() => commit('save'), 60));
+  inp.addEventListener('blur', () => commit('save'));
 }
 
 function bindTodoEvents(container, inputEl, addBtnEl){
@@ -4525,12 +4462,6 @@ function bindTodoEvents(container, inputEl, addBtnEl){
     el.addEventListener('click', e => {
       e.stopPropagation();
       deleteTodoItem(el.dataset.todoDel);
-    });
-  });
-  container.querySelectorAll('[data-todo-edit]').forEach(btn => {
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      startTodoInlineEdit(btn.closest('.todo-item'));
     });
   });
   container.querySelectorAll('[data-todo-text]').forEach(txtEl => {
