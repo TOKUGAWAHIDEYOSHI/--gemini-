@@ -5434,12 +5434,20 @@ function renderOverview(){
 
   if(_isColdBoot){
     _isColdBoot = false;
-    requestAnimationFrame(() => {
+    const startEnhancements = () => {
       if(currentView === 'overview'){
         drawMainChart();
         startPixelHero(mom.avgPct);
       }
-    });
+    };
+    // 先显示主界面，再在浏览器空闲时绘制图表并启动动画。
+    setTimeout(() => {
+      if('requestIdleCallback' in window){
+        requestIdleCallback(startEnhancements, { timeout: 500 });
+      } else {
+        startEnhancements();
+      }
+    }, 220);
   } else {
     drawMainChart();
     startPixelHero(mom.avgPct);
@@ -7388,7 +7396,7 @@ function dismissAscendSplash(){
   const sp = document.getElementById('ascendSplash');
   if(!sp) return;
   const elapsed = Date.now() - (window.__ascendSplashT0 || Date.now());
-  const wait = Math.max(0, 720 - elapsed);
+  const wait = Math.max(0, 160 - elapsed);
   setTimeout(() => {
     sp.classList.add('hide');
     setTimeout(() => sp.remove(), 380);
