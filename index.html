@@ -2191,11 +2191,6 @@
       gap: 6px;
       font-size: 13px;
     }
-    .todo-float:not(.collapsed) #floatGoJournalBtn {
-      padding: 4px 8px;
-      font-size: 11.5px;
-      white-space: nowrap;
-    }
     .todo-float:not(.collapsed) #tfArrow { white-space: nowrap; }
     .todo-float:not(.collapsed) .tf-body { padding: 10px 10px 12px; }
     .tf-split { grid-template-columns: 0.62fr 1.38fr; gap: 8px; }
@@ -2254,6 +2249,8 @@
     box-shadow: 0 4px 12px -4px rgba(255, 45, 85, 0.55);
   }
   .journal-icon-btn svg { width: 17px; height: 17px; }
+  .tf-head .journal-icon-btn { width: 30px; height: 30px; }
+  .tf-head .journal-icon-btn svg { width: 15px; height: 15px; }
 
   .journal-mini-stats {
     display: grid;
@@ -2683,7 +2680,13 @@
   <div class="tf-head" id="tfToggle">
     <span id="tfTitle">✅ 今日待办</span>
     <div style="display:flex;align-items:center;gap:8px;flex:none">
-      <button type="button" class="btn xs ghost" id="floatGoJournalBtn">📓 进入手帐 ›</button>
+      <button type="button" class="journal-icon-btn" id="floatGoJournalBtn" title="行动手帐" aria-label="行动手帐">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          <path d="M9 7h7"/><path d="M9 11h5"/>
+        </svg>
+      </button>
       <span id="tfArrow" style="font-size:11px;opacity:.75">展开 ▲</span>
     </div>
   </div>
