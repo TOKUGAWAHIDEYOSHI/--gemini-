@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#007AFF" />
+<meta name="theme-color" content="#ffffff" />
+<script>try{if(localStorage.getItem('ascend_theme_v1')==='dark'){document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#0c0c0f';}}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="ASCEND" />
@@ -14,7 +15,7 @@
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: #0a0a0c;
+    background: #ffffff;
     display: grid;
     place-items: center;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -60,12 +61,14 @@
     font-weight: 700;
     letter-spacing: 0.26em;
     padding-left: 0.26em;
-    color: #ffffff;
+    color: #1d1d1f;
     opacity: 0;
     transform: translateY(6px);
     animation: spNameIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
   }
-  .ascend-splash-name span { color: #8e8e98; }
+  .ascend-splash-name span { color: #86868b; }
+  [data-theme="dark"] .ascend-splash { background: #0a0a0c; }
+  [data-theme="dark"] .ascend-splash-name { color: #ffffff; }
   @keyframes spArcDraw { to { stroke-dashoffset: 0; } }
   @keyframes spArrowRise { to { opacity: 1; transform: translate(0, 0) scale(1); } }
   @keyframes spNameIn { to { opacity: 1; transform: translateY(0); } }
@@ -2458,6 +2461,57 @@
     border-radius: 99px;
     white-space: nowrap;
   }
+  .cycle-repeat-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #af52de;
+    background: rgba(175, 82, 222, 0.1);
+    vertical-align: middle;
+  }
+  .cycle-days.due { color: #d97706; background: rgba(255, 159, 10, 0.14); }
+  .cycle-days.overdue { color: #ff3b30; background: rgba(255, 59, 48, 0.12); }
+  .ce-repeat-seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ce-repeat-seg button {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--text-secondary);
+    border-radius: 99px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .ce-repeat-seg button.active {
+    background: #af52de;
+    color: #ffffff;
+    border-color: #af52de;
+  }
+  .ce-custom-repeat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .ce-custom-repeat[hidden] { display: none; }
+  .ce-custom-repeat input { width: 72px; text-align: center; }
+  .ce-custom-repeat select { width: auto; min-width: 72px; }
 
   .journal-search-wrap { margin-bottom: 14px; }
   .journal-search-inp {
@@ -2782,6 +2836,28 @@
     <div class="field">
       <span>标注颜色</span>
       <div class="color-swatches" id="ceColors"></div>
+    </div>
+    <div class="field" id="ceRepeatWrap" hidden>
+      <span>重复频率</span>
+      <div class="ce-repeat-seg" id="ceRepeatSeg">
+        <button type="button" data-rep="none" class="active">不重复</button>
+        <button type="button" data-rep="daily">每日</button>
+        <button type="button" data-rep="weekly">每周</button>
+        <button type="button" data-rep="monthly">每月</button>
+        <button type="button" data-rep="yearly">每年</button>
+        <button type="button" data-rep="custom">自定义</button>
+      </div>
+      <div class="ce-custom-repeat" id="ceCustomRepeatRow" hidden>
+        <span>每</span>
+        <input type="number" id="ceRepeatInterval" min="1" max="999" value="7" />
+        <select id="ceRepeatUnit">
+          <option value="day">天</option>
+          <option value="week">周</option>
+          <option value="month">月</option>
+          <option value="year">年</option>
+        </select>
+        <span>重复一次</span>
+      </div>
     </div>
     <label class="field"><span>备注（可选）</span><input type="text" id="ceNote" placeholder="地点或补充说明..." /></label>
     <div class="modal-actions">
@@ -4223,13 +4299,72 @@ function getSortedTodos(){
   });
   return active.sort((a, b) => Number(!!a.done) - Number(!!b.done));
 }
+function normalizeRepeat(rep){
+  if(!rep || !rep.type || rep.type === 'none') return null;
+  const type = rep.type;
+  if(type === 'custom'){
+    const interval = Math.max(1, Math.min(999, parseInt(rep.interval, 10) || 1));
+    const unit = ['day','week','month','year'].includes(rep.unit) ? rep.unit : 'day';
+    return { type: 'custom', interval, unit };
+  }
+  if(['daily','weekly','monthly','yearly'].includes(type)) return { type };
+  return null;
+}
+function formatRepeatLabel(rep){
+  const r = normalizeRepeat(rep);
+  if(!r) return '';
+  if(r.type === 'daily') return '每日';
+  if(r.type === 'weekly') return '每周';
+  if(r.type === 'monthly') return '每月';
+  if(r.type === 'yearly') return '每年';
+  const uMap = { day: '天', week: '周', month: '个月', year: '年' };
+  return `每 ${r.interval} ${uMap[r.unit] || '天'}`;
+}
+function addCycleInterval(dateStr, rep){
+  const r = normalizeRepeat(rep);
+  if(!r || !dateStr) return '';
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if(!y || !m || !d) return '';
+  let unit = 'day', step = 1;
+  if(r.type === 'daily'){ unit = 'day'; step = 1; }
+  else if(r.type === 'weekly'){ unit = 'day'; step = 7; }
+  else if(r.type === 'monthly'){ unit = 'month'; step = 1; }
+  else if(r.type === 'yearly'){ unit = 'year'; step = 1; }
+  else if(r.type === 'custom'){ unit = r.unit; step = r.interval; }
+  if(unit === 'week'){ unit = 'day'; step *= 7; }
+  if(unit === 'day'){
+    return dateStrOf(new Date(y, m - 1, d + step));
+  }
+  const addMonths = unit === 'year' ? step * 12 : step;
+  const targetFirst = new Date(y, m - 1 + addMonths, 1);
+  const maxDay = new Date(targetFirst.getFullYear(), targetFirst.getMonth() + 1, 0).getDate();
+  return dateStrOf(new Date(targetFirst.getFullYear(), targetFirst.getMonth(), Math.min(d, maxDay)));
+}
 function getUpcomingEvents(){
   const list = (db && db.journal && db.journal.events) ? db.journal.events : [];
-  return list.filter(ev => {
-    if((ev.kind || 'schedule') !== 'schedule' || !ev.date) return false;
+  const out = [];
+  list.forEach(ev => {
+    if((ev.kind || 'schedule') !== 'schedule' || !ev.date) return;
     const diff = daysDiffFromToday(ev.date);
-    return diff >= 0 && diff <= 15;
-  }).slice().sort((a,b) => a.date.localeCompare(b.date));
+    if(diff >= 0 && diff <= 15) out.push(ev);
+  });
+  getCycleLogsSummary().forEach(ev => {
+    const nextDate = addCycleInterval(ev.date, ev.repeat);
+    if(!nextDate) return;
+    const diff = daysDiffFromToday(nextDate);
+    if(diff >= 0 && diff <= 15){
+      out.push({
+        id: ev.id,
+        title: '🔄 ' + ev.title,
+        date: nextDate,
+        editDate: ev.date,
+        time: '',
+        color: ev.color || '#af52de',
+        kind: 'log'
+      });
+    }
+  });
+  return out.sort((a,b) => a.date.localeCompare(b.date));
 }
 function getCycleLogsSummary(){
   const list = (db && db.journal && db.journal.events) ? db.journal.events : [];
@@ -4253,6 +4388,7 @@ let lastCalTapTime = 0;
 let selectedCeColor = MODULE_COLORS[0];
 let editingCalEventId = null;
 let selectedCeKind = 'schedule';
+let selectedCeRepeatType = 'none';
 let todoFloatExpanded = true;
 let assetNumbersVisible = false;
 let _lastFloatTodoSig = '';
@@ -4326,12 +4462,23 @@ function editTodoItem(id, newText){
   if(currentView === 'journal') renderJournalView();
 }
 
+function setCeRepeatType(type){
+  selectedCeRepeatType = type || 'none';
+  const seg = document.getElementById('ceRepeatSeg');
+  if(seg){
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.rep === selectedCeRepeatType));
+  }
+  const customRow = document.getElementById('ceCustomRepeatRow');
+  if(customRow) customRow.hidden = selectedCeRepeatType !== 'custom';
+}
 function setCeKind(k){
   selectedCeKind = k;
   const seg = document.getElementById('ceKindSeg');
   if(seg){
     seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.kind === k));
   }
+  const repWrap = document.getElementById('ceRepeatWrap');
+  if(repWrap) repWrap.hidden = k !== 'log';
 }
 
 function openCalEventModal(dateStr, eventId = null, defaultKind = 'schedule'){
@@ -4343,6 +4490,12 @@ function openCalEventModal(dateStr, eventId = null, defaultKind = 'schedule'){
   document.getElementById('ceDate').value = ev ? ev.date : (dateStr || calSelectedDate || todayDateStr());
   document.getElementById('ceTime').value = ev ? (ev.time || '') : '';
   document.getElementById('ceNote').value = ev ? (ev.note || '') : '';
+  const rep = normalizeRepeat(ev && ev.repeat);
+  setCeRepeatType(rep ? rep.type : 'none');
+  const intInp = document.getElementById('ceRepeatInterval');
+  const unitSel = document.getElementById('ceRepeatUnit');
+  if(intInp) intInp.value = (rep && rep.type === 'custom') ? rep.interval : 7;
+  if(unitSel) unitSel.value = (rep && rep.type === 'custom') ? rep.unit : 'day';
   setCeKind(ev ? (ev.kind || 'schedule') : defaultKind);
 
   const delBtn = document.getElementById('ceDelete');
@@ -4377,6 +4530,12 @@ function saveCalEvent(){
   if(!title){ showToast('请输入事项名称'); return; }
   if(!date){ showToast('请选择日期'); return; }
 
+  let repeatVal = null;
+  if(selectedCeKind === 'log' && selectedCeRepeatType !== 'none'){
+    repeatVal = selectedCeRepeatType === 'custom'
+      ? normalizeRepeat({ type: 'custom', interval: document.getElementById('ceRepeatInterval').value, unit: document.getElementById('ceRepeatUnit').value })
+      : normalizeRepeat({ type: selectedCeRepeatType });
+  }
   if(editingCalEventId){
     const ev = (db.journal.events || []).find(x => x.id === editingCalEventId);
     if(ev){
@@ -4386,6 +4545,7 @@ function saveCalEvent(){
       ev.color = selectedCeColor;
       ev.kind = selectedCeKind;
       ev.note = note;
+      ev.repeat = repeatVal;
     }
     showToast('已更新事项 ✅');
   } else {
@@ -4396,7 +4556,8 @@ function saveCalEvent(){
       time,
       color: selectedCeColor,
       kind: selectedCeKind,
-      note
+      note,
+      repeat: repeatVal
     });
     showToast('已添加到日历 📅');
   }
@@ -4868,15 +5029,24 @@ function renderJournalView(){
           if(!logs.length) return '<div class="empty" style="grid-column:1/-1;padding:10px">暂无周期/生活备忘（如例假、洗猫砂盆、换滤芯等），点击「＋ 添加」或在日历中记为“周期/生活备忘”</div>';
           return logs.map(ev => {
             const diff = -daysDiffFromToday(ev.date);
-            const agoText = diff === 0 ? '就在今天' : (diff > 0 ? `已过 ${diff} 天` : `${-diff} 天后`);
+            const repLabel = formatRepeatLabel(ev.repeat);
+            const nextDate = addCycleInterval(ev.date, ev.repeat);
+            let badgeText = diff === 0 ? '就在今天' : (diff > 0 ? `已过 ${diff} 天` : `${-diff} 天后`);
+            let badgeCls = '';
+            if(nextDate){
+              const dNext = daysDiffFromToday(nextDate);
+              if(dNext === 0){ badgeText = '今天到期'; badgeCls = 'due'; }
+              else if(dNext < 0){ badgeText = `已超期 ${-dNext} 天`; badgeCls = 'overdue'; }
+              else { badgeText = `${dNext} 天后到期`; }
+            }
             return `<div class="cycle-card" style="--cc:${ev.color||'#af52de'}" data-cycle-ev-id="${esc(ev.id)}" data-cycle-ev-date="${esc(ev.date)}" title="点击编辑或删除备忘">
               <div style="min-width:0">
-                <div class="cycle-name">${esc(ev.title)}</div>
-                <div class="cycle-meta">最近记录：${ev.date}${ev.note ? ' · ' + esc(ev.note) : ''}</div>
+                <div class="cycle-name">${esc(ev.title)}${repLabel ? `<span class="cycle-repeat-tag">🔁 ${esc(repLabel)}</span>` : ''}</div>
+                <div class="cycle-meta">最近记录：${ev.date}${nextDate ? ' · 下次：' + nextDate : ''}${ev.note ? ' · ' + esc(ev.note) : ''}</div>
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex:none">
-                <span class="cycle-days">${agoText}</span>
-                <button type="button" class="cycle-log-btn" data-log-today="${esc(ev.title)}" data-log-color="${esc(ev.color||'#af52de')}" title="今天又发生了一次">＋ 记今天</button>
+                <span class="cycle-days ${badgeCls}">${badgeText}</span>
+                <button type="button" class="cycle-log-btn" data-log-today="${esc(ev.title)}" data-log-color="${esc(ev.color||'#af52de')}" data-log-id="${esc(ev.id)}" title="今天又发生了一次">＋ 记今天</button>
               </div>
             </div>`;
           }).join('');
@@ -4956,6 +5126,7 @@ function renderJournalView(){
   el.querySelectorAll('button[data-log-today]').forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
+      const srcEv = btn.dataset.logId ? (db.journal.events || []).find(x => x.id === btn.dataset.logId) : null;
       db.journal.events.push({
         id: 'ev_' + uid(),
         title: btn.dataset.logToday,
@@ -4963,7 +5134,8 @@ function renderJournalView(){
         time: '',
         color: btn.dataset.logColor || '#af52de',
         kind: 'log',
-        note: ''
+        note: '',
+        repeat: srcEv && srcEv.repeat ? normalizeRepeat(srcEv.repeat) : null
       });
       _lastFloatTodoSig = '';
       saveDB();
@@ -6998,6 +7170,9 @@ document.getElementById('dayEventsModal').addEventListener('click', e => {
 });
 document.getElementById('ceCancel').addEventListener('click', closeCalEventModal);
 document.getElementById('ceSave').addEventListener('click', saveCalEvent);
+document.querySelectorAll('#ceRepeatSeg button').forEach(b => {
+  b.addEventListener('click', () => setCeRepeatType(b.dataset.rep));
+});
 document.getElementById('calEventModal').addEventListener('click', e => {
   if(e.target.id === 'calEventModal') closeCalEventModal();
 });
@@ -7181,7 +7356,7 @@ function applyThemeMode(mode){
   const isDark = mode === 'dark';
   document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if(metaTheme) metaTheme.setAttribute('content', isDark ? '#0c0c0f' : '#007AFF');
+  if(metaTheme) metaTheme.setAttribute('content', isDark ? '#0c0c0f' : '#ffffff');
   const btn = document.getElementById('toggleThemeBtn');
   if(btn){
     btn.setAttribute('aria-checked', isDark ? 'true' : 'false');
