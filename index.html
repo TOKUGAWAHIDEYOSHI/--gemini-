@@ -21,7 +21,7 @@
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     opacity: 1;
     transform: scale(1);
-    transition: opacity 0.36s cubic-bezier(0.4, 0, 0.2, 1), transform 0.36s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .ascend-splash.hide {
     opacity: 0;
@@ -47,13 +47,13 @@
   .ascend-splash-mark .sp-arc {
     stroke-dasharray: 66;
     stroke-dashoffset: 66;
-    animation: spArcDraw 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+    animation: spArcDraw 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards;
   }
   .ascend-splash-mark .sp-arrow {
     transform-origin: 18px 18px;
     opacity: 0;
     transform: translate(-3.5px, 3.5px) scale(0.92);
-    animation: spArrowRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    animation: spArrowRise 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
   }
   .ascend-splash-name {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
@@ -64,7 +64,7 @@
     color: #1d1d1f;
     opacity: 0;
     transform: translateY(6px);
-    animation: spNameIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+    animation: spNameIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
   }
   .ascend-splash-name span { color: #86868b; }
   [data-theme="dark"] .ascend-splash { background: #0a0a0c; }
@@ -4881,6 +4881,10 @@ function renderFloatTodoWidget(force = false, overrideData = null){
   }).join('') : '<div class="empty" style="padding:14px 4px;font-size:12px">暂无近±7天临近事项</div>';
 
   const body = document.getElementById('tfBody');
+  const prevUpCol = body.querySelector('.tf-col-upcoming');
+  const prevTodoCol = body.querySelector('.tf-col-todos');
+  const savedUpTop = prevUpCol ? prevUpCol.scrollTop : 0;
+  const savedTodoTop = prevTodoCol ? prevTodoCol.scrollTop : 0;
   body.innerHTML = `
     <div class="tf-split">
       <div class="tf-col tf-col-upcoming">
@@ -4896,6 +4900,10 @@ function renderFloatTodoWidget(force = false, overrideData = null){
       </div>
     </div>
   `;
+  const newUpCol = body.querySelector('.tf-col-upcoming');
+  const newTodoCol = body.querySelector('.tf-col-todos');
+  if(newUpCol && savedUpTop) newUpCol.scrollTop = savedUpTop;
+  if(newTodoCol && savedTodoTop) newTodoCol.scrollTop = savedTodoTop;
   bindTodoEvents(body, body.querySelector('#floatTodoInp'), body.querySelector('#floatTodoAddBtn'));
 }
 
@@ -5434,20 +5442,12 @@ function renderOverview(){
 
   if(_isColdBoot){
     _isColdBoot = false;
-    const startEnhancements = () => {
+    requestAnimationFrame(() => {
       if(currentView === 'overview'){
         drawMainChart();
         startPixelHero(mom.avgPct);
       }
-    };
-    // 先显示主界面，再在浏览器空闲时绘制图表并启动动画。
-    setTimeout(() => {
-      if('requestIdleCallback' in window){
-        requestIdleCallback(startEnhancements, { timeout: 500 });
-      } else {
-        startEnhancements();
-      }
-    }, 220);
+    });
   } else {
     drawMainChart();
     startPixelHero(mom.avgPct);
@@ -6976,12 +6976,12 @@ function switchToView(viewName, doScroll = true){
   if(!STATIC_THEMES[viewName]) ensureModuleSection(viewName);
 
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
-  if(viewName === 'overview'){
-    renderFloatTodoWidget();
+  renderView(viewName);
+  if(_isColdBoot){
+    requestAnimationFrame(() => renderFloatTodoWidget());
   } else {
     renderFloatTodoWidget();
   }
-  renderView(viewName);
   if(doScroll) window.scrollTo({ top:0, behavior:'smooth' });
 }
 
@@ -7392,21 +7392,24 @@ function bootApp(){
   _isColdBoot = false;
 }
 
+let _splashDismissed = false;
 function dismissAscendSplash(){
+  if(_splashDismissed) return;
+  _splashDismissed = true;
   const sp = document.getElementById('ascendSplash');
   if(!sp) return;
   const elapsed = Date.now() - (window.__ascendSplashT0 || Date.now());
-  const wait = Math.max(0, 160 - elapsed);
+  const wait = Math.max(0, 240 - elapsed);
   setTimeout(() => {
     sp.classList.add('hide');
-    setTimeout(() => sp.remove(), 380);
+    setTimeout(() => sp.remove(), 210);
   }, wait);
 }
 
 try{ localStorage.removeItem(QUICK_TODO_KEY); }catch(e){}
 bootApp();
 requestAnimationFrame(() => requestAnimationFrame(dismissAscendSplash));
-setTimeout(dismissAscendSplash, 1800);
+setTimeout(dismissAscendSplash, 1200);
 </script>
 </body>
 </html>
